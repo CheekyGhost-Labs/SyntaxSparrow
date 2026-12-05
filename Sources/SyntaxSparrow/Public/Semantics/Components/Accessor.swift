@@ -88,14 +88,42 @@ public struct Accessor: DeclarationComponent, SyntaxChildCollecting {
     /// ```
     public let body: CodeBlock?
 
-    /// Returns `true` when the ``Accessor/effectSpecifiers`` has the `throw` keyword.
+    /// Returns `true` when the ``Accessor/effectSpecifiers`` has the `throws` keyword.
     ///
     /// For example, the following would return `true`:
     /// ```swift
-    /// func example() throws
+    /// var value: Int {
+    ///     get throws { ... }
+    /// }
     /// ```
+    /// This includes typed throws, such as `get throws(SpecificErrorType)`. See ``Accessor/throwsIdentifier`` for the error type.
     public var isThrowing: Bool {
         return effectSpecifiers?.throwsSpecifier != nil
+    }
+
+    /// Returns the specific error type that is declared within the ``Accessor/effectSpecifiers`` when using the `throw` keyword.
+    ///
+    /// For example, the following would return `"SpecificErrorType"`:
+    /// ```swift
+    /// var value: Int {
+    ///     get throws(SpecificErrorType) { ... }
+    /// }
+    /// ```
+    public var throwsIdentifier: String? {
+        return effectSpecifiers?.throwsIdentifier
+    }
+
+    /// Returns the ``SyntaxSparrow/EntityType`` of the specific error declared within the ``Accessor/effectSpecifiers`` when using
+    /// the `throw` keyword.
+    ///
+    /// For example, the following would return `.simple("SpecificErrorType")`:
+    /// ```swift
+    /// var value: Int {
+    ///     get throws(SpecificErrorType) { ... }
+    /// }
+    /// ```
+    public var throwsType: EntityType? {
+        return effectSpecifiers?.throwsType
     }
 
     /// Returns `true` when the ``Accessor/effectSpecifiers`` has the `throw` keyword.

@@ -1,5 +1,5 @@
 //
-//  File.swift
+//  Collection+Modifiers.swift
 //  
 //
 //  Copyright (c) CheekyGhost Labs 2024. All Rights Reserved.

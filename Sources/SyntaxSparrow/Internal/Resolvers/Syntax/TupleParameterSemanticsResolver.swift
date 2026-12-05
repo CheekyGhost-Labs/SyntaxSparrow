@@ -67,13 +67,13 @@ struct TupleParameterSemanticsResolver: ParameterNodeSemanticsResolving {
         node.resolveIsSyntaxOptional(viewMode: .fixedUp)
     }
 
-    func resolveIsInOut() -> Bool {
+    func resolveSpecifiers() -> [SpecifierToken] {
         guard node.inoutKeyword == nil else {
-            return true
+            return [.inout]
         }
         guard let attributedType = node.children(viewMode: .fixedUp).first?.as(AttributedTypeSyntax.self) else {
-            return false
+            return []
         }
-        return attributedType.children(viewMode: .fixedUp).resolveIsInOut()
+        return attributedType.children(viewMode: .fixedUp).resolveSpecifiers()
     }
 }

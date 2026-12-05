@@ -1,5 +1,5 @@
 //
-//  File.swift
+//  EffectSpecifiers.swift
 //  
 //
 //  Copyright (c) CheekyGhost Labs 2023. All Rights Reserved.
@@ -31,9 +31,22 @@ public struct EffectSpecifiers: Hashable, Equatable, CustomStringConvertible {
     /// Indicates whether the function can throw an error.
     public let throwsSpecifier: String?
 
-    /// The identifier type within a `throws` keyword, if any.
+    /// The error type within a typed `throws` clause, if any.
     /// Indicates the specific error type the `throws` will produce. i.e `throws(SpecificErrorType)`
+    ///
+    /// For example:
+    /// - `throws(SpecificErrorType)` // `"SpecificErrorType"`
+    /// - `throws(Networking.Error)` // `"Networking.Error"`
+    /// - `throws(any Error)` // `"any Error"`
+    /// - `throws` // `nil`
     public let throwsIdentifier: String?
+
+    /// The ``SyntaxSparrow/EntityType`` of the error within a typed `throws` clause, if any.
+    ///
+    /// For example:
+    /// - `throws(SpecificErrorType)` // `.simple("SpecificErrorType")`
+    /// - `throws` // `nil`
+    public let throwsType: EntityType?
 
     /// The `asyncSpecifier` specifier, if any.
     /// Indicates whether the function supports structured concurrency.
@@ -45,7 +58,8 @@ public struct EffectSpecifiers: Hashable, Equatable, CustomStringConvertible {
     public init(node: AccessorEffectSpecifiersSyntax) {
         self.node = node
         throwsSpecifier = node.throwsClause?.throwsSpecifier.text.trimmed
-        throwsIdentifier = node.throwsClause?.type?.as(IdentifierTypeSyntax.self)?.name.text.trimmed
+        throwsIdentifier = node.throwsClause?.type?.trimmedDescription
+        throwsType = node.throwsClause?.type.map { EntityType($0) }
         asyncSpecifier = node.asyncSpecifier?.text.trimmed
     }
 
@@ -53,7 +67,8 @@ public struct EffectSpecifiers: Hashable, Equatable, CustomStringConvertible {
     public init(node: TypeEffectSpecifiersSyntax) {
         self.node = node
         throwsSpecifier = node.throwsClause?.throwsSpecifier.text.trimmed
-        throwsIdentifier = node.throwsClause?.type?.as(IdentifierTypeSyntax.self)?.name.text.trimmed
+        throwsIdentifier = node.throwsClause?.type?.trimmedDescription
+        throwsType = node.throwsClause?.type.map { EntityType($0) }
         asyncSpecifier = node.asyncSpecifier?.text.trimmed
     }
 
@@ -61,7 +76,8 @@ public struct EffectSpecifiers: Hashable, Equatable, CustomStringConvertible {
     public init(node: FunctionEffectSpecifiersSyntax) {
         self.node = node
         throwsSpecifier = node.throwsClause?.throwsSpecifier.text.trimmed
-        throwsIdentifier = node.throwsClause?.type?.as(IdentifierTypeSyntax.self)?.name.text.trimmed
+        throwsIdentifier = node.throwsClause?.type?.trimmedDescription
+        throwsType = node.throwsClause?.type.map { EntityType($0) }
         asyncSpecifier = node.asyncSpecifier?.text.trimmed
     }
 

@@ -31,7 +31,7 @@ protocol ParameterNodeSemanticsResolving: SemanticsResolving {
     func resolveIsVariadic() -> Bool
     func resolveIsOptional() -> Bool
     func resolveDefaultArgument() -> String?
-    func resolveIsInOut() -> Bool
+    func resolveSpecifiers() -> [SpecifierToken]
     func resolveIsLabelOmitted() -> Bool
     func resolveDescription() -> String
 }

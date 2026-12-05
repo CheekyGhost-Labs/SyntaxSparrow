@@ -73,8 +73,8 @@ struct EnumCaseParameterSemanticsResolver: ParameterNodeSemanticsResolving {
         node.defaultValue?.value.description.trimmed
     }
 
-    func resolveIsInOut() -> Bool {
-        node.type.children(viewMode: .fixedUp).resolveIsInOut()
+    func resolveSpecifiers() -> [SpecifierToken] {
+        node.type.children(viewMode: .fixedUp).resolveSpecifiers()
     }
 
     func resolveDescription() -> String {

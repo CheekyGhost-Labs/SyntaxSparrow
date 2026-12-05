@@ -110,6 +110,16 @@ public struct Parameter: Equatable, Hashable, CustomStringConvertible {
     /// - The second parameter has a default argument equal to `"1"`.
     public var defaultArgument: String? { resolver.resolveDefaultArgument() }
 
+    /// Array of supported specifiers preceding the parameter type, in declaration order.
+    ///
+    /// For example, in the following declaration:
+    /// ```swift
+    /// func processForm(_ form: inout Form, _ other: sending Other)
+    /// ```
+    /// - The first parameter has `[.inout]`
+    /// - The second parameter has `[.sending]`
+    public var specifiers: [SpecifierToken] { resolver.resolveSpecifiers() }
+
     /// Bool whether the parameter is marked with `inout`
     ///
     /// For example, in the following declaration:
@@ -117,7 +127,45 @@ public struct Parameter: Equatable, Hashable, CustomStringConvertible {
     /// func processForm(_ form: inout Form)
     /// ```
     /// - The parameter is inout
-    public var isInOut: Bool { resolver.resolveIsInOut() }
+    public var isInOut: Bool { specifiers.contains(.inout) }
+
+    /// Bool whether the parameter is marked with `borrowing`
+    ///
+    /// For example, in the following declaration:
+    /// ```swift
+    /// func inspect(_ buffer: borrowing Buffer)
+    /// ```
+    /// - The parameter is borrowing
+    public var isBorrowing: Bool { specifiers.contains(.borrowing) }
+
+    /// Bool whether the parameter is marked with `consuming`
+    ///
+    /// For example, in the following declaration:
+    /// ```swift
+    /// func store(_ buffer: consuming Buffer)
+    /// ```
+    /// - The parameter is consuming
+    public var isConsuming: Bool { specifiers.contains(.consuming) }
+
+    /// Bool whether the parameter is marked with `sending`
+    ///
+    /// For example, in the following declaration:
+    /// ```swift
+    /// func enqueue(_ job: sending Job)
+    /// ```
+    /// - The parameter is sending
+    ///
+    /// **Note:** This reflects the `sending` specifier only, not whether the parameter type conforms to `Sendable`.
+    public var isSending: Bool { specifiers.contains(.sending) }
+
+    /// Bool whether the parameter is marked with `isolated`
+    ///
+    /// For example, in the following declaration:
+    /// ```swift
+    /// func update(_ store: isolated Store)
+    /// ```
+    /// - The parameter is isolated
+    public var isIsolated: Bool { specifiers.contains(.isolated) }
 
     /// Bool whether the parameter name is marked as no label `_`.
     ///

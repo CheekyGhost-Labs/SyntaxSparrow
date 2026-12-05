@@ -209,6 +209,17 @@ public struct Function: Declaration, SyntaxChildCollecting {
         return signature.effectSpecifiers?.throwsIdentifier
     }
 
+    /// Returns the ``SyntaxSparrow/EntityType`` of the specific error declared within the ``Function/Signature/effectSpecifiers`` when using
+    /// the `throw` keyword.
+    ///
+    /// For example, the following would return `.simple("SpecificErrorType")`:
+    /// ```swift
+    /// func example() throws(SpecificErrorType)
+    /// ```
+    public var throwsType: EntityType? {
+        return signature.effectSpecifiers?.throwsType
+    }
+
     /// Returns `true` when the ``Function/Signature/effectSpecifiers`` has the `throw` keyword.
     ///
     /// For example, the following would return `true`:

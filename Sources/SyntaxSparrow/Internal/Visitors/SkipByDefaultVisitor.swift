@@ -262,14 +262,6 @@ class SkipByDefaultVisitor: SyntaxVisitor {
         return .skipChildren
     }
 
-    override func visit(_: ConventionAttributeArgumentsSyntax) -> SyntaxVisitorContinueKind {
-        return .skipChildren
-    }
-
-    override func visit(_: ConventionWitnessMethodAttributeArgumentsSyntax) -> SyntaxVisitorContinueKind {
-        return .skipChildren
-    }
-
     override func visit(_: CopyExprSyntax) -> SyntaxVisitorContinueKind {
         return .skipChildren
     }
@@ -411,10 +403,6 @@ class SkipByDefaultVisitor: SyntaxVisitor {
     }
 
     override func visit(_: EnumDeclSyntax) -> SyntaxVisitorContinueKind {
-        return .skipChildren
-    }
-
-    override func visit(_: ExposeAttributeArgumentsSyntax) -> SyntaxVisitorContinueKind {
         return .skipChildren
     }
 
@@ -726,10 +714,6 @@ class SkipByDefaultVisitor: SyntaxVisitor {
         return .skipChildren
     }
 
-    override func visit(_: OpaqueReturnTypeOfAttributeArgumentsSyntax) -> SyntaxVisitorContinueKind {
-        return .skipChildren
-    }
-
     override func visit(_: OperatorDeclSyntax) -> SyntaxVisitorContinueKind {
         return .skipChildren
     }
@@ -1011,14 +995,6 @@ class SkipByDefaultVisitor: SyntaxVisitor {
     }
 
     override func visit(_: TypeAliasDeclSyntax) -> SyntaxVisitorContinueKind {
-        return .skipChildren
-    }
-
-    override func visit(_: UnavailableFromAsyncAttributeArgumentsSyntax) -> SyntaxVisitorContinueKind {
-        return .skipChildren
-    }
-
-    override func visit(_: UnderscorePrivateAttributeArgumentsSyntax) -> SyntaxVisitorContinueKind {
         return .skipChildren
     }
 

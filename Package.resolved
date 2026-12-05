@@ -1,5 +1,5 @@
 {
-  "originHash" : "32be71fe074b39617009f0851e8d4608c0271562fc8eb32489db8d0cfa2d9582",
+  "originHash" : "b558036a6b586e172930fa70ff2b4478ab44a760b6697561f91ef1bdbd0891c8",
   "pins" : [
     {
       "identity" : "spimanifest",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/swiftlang/swift-syntax.git",
       "state" : {
-        "revision" : "f99ae8aa18f0cf0d53481901f88a0991dc3bd4a2",
-        "version" : "601.0.1"
+        "revision" : "050f1a346fbbac0ca2cfb15a95274f7bd1cf0ccf",
+        "version" : "604.0.0"
       }
     },
     {

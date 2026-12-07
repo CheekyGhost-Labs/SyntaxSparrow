@@ -38,6 +38,10 @@ struct GenericParameterSemanticsResolver: SemanticsResolving {
         node.inheritedType?.description.trimmed
     }
 
+    func resolveIsParameterPack() -> Bool {
+        node.specifier?.tokenKind == .keyword(.each)
+    }
+
     func resolveAttributes() -> [Attribute] {
         Attribute.fromAttributeList(node.attributes)
     }

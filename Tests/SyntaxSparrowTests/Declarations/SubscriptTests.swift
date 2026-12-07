@@ -260,7 +260,7 @@ final class SubscriptTests: XCTestCase {
         XCTAssertEqual(subscriptOne.returnType, .simple("Int"))
         // High level entity type check
         let tupleOutput = try XCTUnwrap(subscriptTwo.returnType)
-        if case let EntityType.tuple(tuple) = tupleOutput {
+        if case let EntityType.optional(.tuple(tuple)) = tupleOutput {
             XCTAssertEqual(tuple.elements.count, 2)
             XCTAssertTrue(tuple.isOptional)
             XCTAssertEqual(tuple.elements[0].name, "name")
@@ -282,7 +282,7 @@ final class SubscriptTests: XCTestCase {
         XCTAssertTrue(subscriptThree.indices[0].isOptional)
         XCTAssertFalse(subscriptThree.indices[0].isVariadic)
         XCTAssertNil(subscriptThree.indices[0].defaultArgument)
-        XCTAssertEqual(subscriptThree.indices[0].type, .simple("String?"))
+        XCTAssertEqual(subscriptThree.indices[0].type, .optional(.simple("String")))
         XCTAssertEqual(subscriptThree.indices[1].name, "age")
         XCTAssertNil(subscriptThree.indices[1].secondName)
         XCTAssertFalse(subscriptThree.indices[1].isLabelOmitted)

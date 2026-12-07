@@ -14,9 +14,21 @@ import SwiftSyntax
 /// Initial support for some complex types, such as closures, tuples, and results is provided.
 /// As support for more complex types are added they will be added as a dedicated enumeration case to the `EntityType`
 public indirect enum EntityType: Equatable, Hashable, CustomStringConvertible {
-    /// A `simple` type refers to a standard swift type can't does not have any nested or related syntax.
-    /// **Note:** This is also used for any unsupported syntax types. i.e `CVarArg` is not currently supported so it will use the
-    /// `.simple("CVarArg...")`
+    // MARK: - Supplementary
+
+    /// The kinds of metatype.
+    public enum MetatypeKind: String, Equatable, Hashable, Sendable {
+        /// The metatype of a concrete type. i.e `String.Type`
+        case type = "Type"
+        /// The metatype of a protocol itself. i.e `Codable.Protocol`
+        case `protocol` = "Protocol"
+    }
+
+    // MARK: - Cases
+
+    /// A `simple` type refers to a named type without any nested or related syntax. i.e `String`, `T`
+    ///
+    /// **Note:** This is also used for any unsupported syntax types, holding the type as written.
     case simple(_ type: String)
 
     /// A `array` type is used when a parameter's type is a valid ``SyntaxSparrow/ArrayDecl`` type.
@@ -135,6 +147,91 @@ public indirect enum EntityType: Equatable, Hashable, CustomStringConvertible {
     /// with the `some` keyword extended to parameter position in Swift 5.7.
     case opaque(_ type: EntityType)
 
+    /// A `variadic` type is used when a parameter accepts a variadic argument.
+    ///
+    /// For example,
+    /// ```swift
+    /// func example(names: String...) { ... }
+    /// ```
+    /// would have a parameter type of `.variadic(.simple("String"))`
+    case variadic(_ type: EntityType)
+
+    /// An `optional` type wraps a type declared as optional.
+    ///
+    /// For example,
+    /// ```swift
+    /// func example(name: String?, names: [String]?) { ... }
+    /// ```
+    /// would have parameter types of `.optional(.simple("String"))` and `.optional(.array(ArrayDecl))` respectively.
+    ///
+    /// **Note:** Existing `isOptional` properties (such as ``SyntaxSparrow/Parameter/isOptional``) remain available.
+    case optional(_ type: EntityType)
+
+    /// An `implicitlyUnwrapped` type wraps a type declared as an implicitly unwrapped optional.
+    ///
+    /// For example,
+    /// ```swift
+    /// var name: String!
+    /// ```
+    /// would have a type of `.implicitlyUnwrapped(.simple("String"))`
+    case implicitlyUnwrapped(_ type: EntityType)
+
+    /// A `generic` type is a named type with generic arguments, other than those with a dedicated case (such as arrays,
+    /// sets, dictionaries and results).
+    ///
+    /// For example,
+    /// ```swift
+    /// func example(box: Box<String>, pair: Pair<Int, String>) { ... }
+    /// ```
+    /// would have parameter types of `.generic(name: "Box", arguments: [.simple("String")])` and
+    /// `.generic(name: "Pair", arguments: [.simple("Int"), .simple("String")])` respectively.
+    case generic(name: String, arguments: [EntityType])
+
+    /// A `member` type is a type nested within another type.
+    ///
+    /// For example,
+    /// ```swift
+    /// func example<T: Collection>(element: T.Element, value: Factory.Value, item: Outer.Inner<Int>) { ... }
+    /// ```
+    /// would have parameter types of:
+    /// - `.member(base: .simple("T"), name: "Element", arguments: [])`
+    /// - `.member(base: .simple("Factory"), name: "Value", arguments: [])`
+    /// - `.member(base: .simple("Outer"), name: "Inner", arguments: [.simple("Int")])`
+    case member(base: EntityType, name: String, arguments: [EntityType])
+
+    /// A `metatype` type refers to the type of a type.
+    ///
+    /// For example,
+    /// ```swift
+    /// func example(type: String.Type, kind: Codable.Protocol) { ... }
+    /// ```
+    /// would have parameter types of `.metatype(.simple("String"), kind: .type)` and
+    /// `.metatype(.simple("Codable"), kind: .protocol)` respectively.
+    case metatype(_ type: EntityType, kind: MetatypeKind)
+
+    /// A `composition` type combines several types with `&`.
+    ///
+    /// For example,
+    /// ```swift
+    /// func example(value: any Equatable & Sendable) { ... }
+    /// ```
+    /// would have a parameter type of `.existential(.composition([.simple("Equatable"), .simple("Sendable")]))`
+    case composition(_ types: [EntityType])
+
+    /// A `packElement` type refers to an element of a parameter pack using the `each` keyword.
+    ///
+    /// For example, `each T` would be `.packElement(.simple("T"))`
+    case packElement(_ type: EntityType)
+
+    /// A `packExpansion` type expands a parameter pack using the `repeat` keyword.
+    ///
+    /// For example,
+    /// ```swift
+    /// func example<each T>(values: repeat each T) { ... }
+    /// ```
+    /// would have a parameter type of `.packExpansion(.packElement(.simple("T")))`
+    case packExpansion(_ type: EntityType)
+
     /// An `empty` type refers to a when a parameter or property is partially declared and does not have a type defined.
     ///
     /// **Note:** This is not best practice, but as the parser can iterate over these declarations, it avoids having an optional type to work with.
@@ -158,16 +255,50 @@ public indirect enum EntityType: Equatable, Hashable, CustomStringConvertible {
             return closure.description
         case let .result(result):
             return result.description
-        case let .void(rawType, isOptional):
-            if rawType.hasSuffix("?") { return rawType }
-            return "\(rawType)\(isOptional ? "?" : "")"
+        case let .void(rawType, _):
+            return rawType
         case let .existential(wrapped):
-            return wrapped.description
+            return "any \(wrapped.description)"
         case let .opaque(wrapped):
-            return wrapped.description
+            return "some \(wrapped.description)"
+        case let .variadic(wrapped):
+            return "\(wrapped.description)..."
+        case let .optional(wrapped):
+            return "\(wrapped.descriptionForSuffix)?"
+        case let .implicitlyUnwrapped(wrapped):
+            return "\(wrapped.descriptionForSuffix)!"
+        case let .generic(name, arguments):
+            return name + Self.argumentsDescription(arguments)
+        case let .member(base, name, arguments):
+            return "\(base.descriptionForSuffix).\(name)" + Self.argumentsDescription(arguments)
+        case let .metatype(wrapped, kind):
+            return "\(wrapped.descriptionForSuffix).\(kind.rawValue)"
+        case let .composition(types):
+            return types.map(\.description).joined(separator: " & ")
+        case let .packElement(wrapped):
+            return "each \(wrapped.description)"
+        case let .packExpansion(wrapped):
+            return "repeat \(wrapped.description)"
         case .empty:
             return ""
         }
+    }
+
+    /// The description to use when a suffix (such as `?`, `!`, `.Type` or `.Element`) follows the type. Types that would
+    /// otherwise read differently are wrapped in parentheses. i.e `((Int) -> Void)?` and `(any Codable)?`
+    var descriptionForSuffix: String {
+        switch self {
+        case .closure, .existential, .opaque, .composition, .packElement, .packExpansion:
+            return "(\(description))"
+        default:
+            return description
+        }
+    }
+
+    static func argumentsDescription(_ arguments: [EntityType]) -> String {
+        guard !arguments.isEmpty else { return "" }
+        let joined = arguments.map(\.description).joined(separator: ", ")
+        return "<\(joined)>"
     }
 
     // MARK: - Lifecycle

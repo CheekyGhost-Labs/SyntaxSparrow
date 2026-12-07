@@ -41,7 +41,7 @@ final class VariableTests: XCTestCase {
         let variable = instanceUnderTest.variables[0]
         XCTAssertEqual(variable.keyword, "var")
         XCTAssertEqual(variable.name, "name")
-        XCTAssertEqual(variable.type, .simple("String?"))
+        XCTAssertEqual(variable.type, .optional(.simple("String")))
         XCTAssertTrue(variable.isOptional)
         XCTAssertEqual(variable.initializedValue, "\"name\"")
         XCTAssertTrue(variable.hasSetter)
@@ -60,7 +60,7 @@ final class VariableTests: XCTestCase {
         let variable = instanceUnderTest.variables[0]
         XCTAssertEqual(variable.keyword, "let")
         XCTAssertEqual(variable.name, "name")
-        XCTAssertEqual(variable.type, .simple("String?"))
+        XCTAssertEqual(variable.type, .optional(.simple("String")))
         XCTAssertTrue(variable.isOptional)
         XCTAssertNil(variable.initializedValue)
         XCTAssertFalse(variable.hasSetter)
@@ -374,7 +374,7 @@ final class VariableTests: XCTestCase {
         variable = instanceUnderTest.variables[1]
         XCTAssertEqual(variable.keyword, "var")
         XCTAssertEqual(variable.name, "name")
-        XCTAssertEqual(variable.type, .simple("String?"))
+        XCTAssertEqual(variable.type, .optional(.simple("String")))
         XCTAssertTrue(variable.isOptional)
         XCTAssertEqual(variable.initializedValue, "\"name\"")
         XCTAssertTrue(variable.hasSetter)
@@ -405,7 +405,7 @@ final class VariableTests: XCTestCase {
         variable = instanceUnderTest.variables[1]
         XCTAssertEqual(variable.keyword, "var")
         XCTAssertEqual(variable.name, "handler")
-        XCTAssertEqual(variable.type, .void("()?", true))
+        XCTAssertEqual(variable.type, .optional(.void("()", true)))
         XCTAssertTrue(variable.isOptional)
         XCTAssertEqual(variable.initializedValue, "{}")
         XCTAssertTrue(variable.hasSetter)
@@ -421,7 +421,7 @@ final class VariableTests: XCTestCase {
         variable = instanceUnderTest.variables[3]
         XCTAssertEqual(variable.keyword, "var")
         XCTAssertEqual(variable.name, "handler")
-        XCTAssertEqual(variable.type, .void("Void?", true))
+        XCTAssertEqual(variable.type, .optional(.void("Void", true)))
         XCTAssertTrue(variable.isOptional)
         XCTAssertEqual(variable.initializedValue, "{}")
         XCTAssertTrue(variable.hasSetter)
@@ -451,7 +451,7 @@ final class VariableTests: XCTestCase {
             XCTAssertEqual(tuple.elements[0].name, "name")
             XCTAssertEqual(tuple.elements[0].type, .simple("String"))
             XCTAssertEqual(tuple.elements[1].name, "age")
-            XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+            XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
             XCTAssertFalse(tuple.isOptional)
             XCTAssertEqual(tuple.description, "(name: String, age: Int?)")
         } else {
@@ -465,14 +465,14 @@ final class VariableTests: XCTestCase {
         XCTAssertEqual(variable.initializedValue, "(\"name\", 20)")
         XCTAssertTrue(variable.hasSetter)
         XCTAssertEqual(variable.description, "var person: (name: String, age: Int?)? = (\"name\", 20)")
-        if case let EntityType.tuple(tuple) = variable.type {
+        if case let EntityType.optional(.tuple(tuple)) = variable.type {
             XCTAssertEqual(tuple.elements.count, 2)
             XCTAssertEqual(tuple.elements[0].name, "name")
             XCTAssertEqual(tuple.elements[0].type, .simple("String"))
             XCTAssertEqual(tuple.elements[1].name, "age")
-            XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+            XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
             XCTAssertTrue(tuple.isOptional)
-            XCTAssertEqual(tuple.description, "(name: String, age: Int?)?")
+            XCTAssertEqual(tuple.description, "(name: String, age: Int?)")
         } else {
             XCTFail("variable type should be tuple")
         }
@@ -497,7 +497,7 @@ final class VariableTests: XCTestCase {
         XCTAssertTrue(variable.hasSetter)
         XCTAssertEqual(variable.description, "var handler: (String) -> Int? = { _ in }")
         if case let EntityType.closure(closure) = variable.type {
-            XCTAssertEqual(closure.output, .simple("Int?"))
+            XCTAssertEqual(closure.output, .optional(.simple("Int")))
             XCTAssertFalse(closure.isOptional)
             XCTAssertEqual(closure.description, "(String) -> Int?")
             // Closure Input Tuple (Single Element)
@@ -522,10 +522,10 @@ final class VariableTests: XCTestCase {
         XCTAssertEqual(variable.initializedValue, "{ _ in }")
         XCTAssertTrue(variable.hasSetter)
         XCTAssertEqual(variable.description, "var handler: ((String) -> Int?)? = { _ in }")
-        if case let EntityType.closure(closure) = variable.type {
-            XCTAssertEqual(closure.output, .simple("Int?"))
+        if case let EntityType.optional(.closure(closure)) = variable.type {
+            XCTAssertEqual(closure.output, .optional(.simple("Int")))
             XCTAssertTrue(closure.isOptional)
-            XCTAssertEqual(closure.description, "((String) -> Int?)?")
+            XCTAssertEqual(closure.description, "(String) -> Int?")
             // Closure Input Tuple (Single Element)
             if case let EntityType.tuple(tuple) = closure.input {
                 XCTAssertEqual(tuple.elements.count, 1)
@@ -735,5 +735,27 @@ final class VariableTests: XCTestCase {
             XCTAssertNotEqual($0.0, $0.1)
             XCTAssertNotEqual($0.0.hashValue, $0.1.hashValue)
         }
+    }
+}
+
+// MARK: - Keyword
+
+extension VariableTests {
+    func test_variable_hasKeyword_willResolveExpectedValues() {
+        let source = #"""
+        let constant: String = ""
+        var variable: String = ""
+        var first: Int = 1, second: Int = 2
+        """#
+        instanceUnderTest.updateToSource(source)
+        instanceUnderTest.collectChildren()
+        let variables = instanceUnderTest.variables
+        XCTAssertEqual(variables.count, 4)
+        XCTAssertTrue(variables[0].hasKeyword(.let))
+        XCTAssertFalse(variables[0].hasKeyword(.var))
+        XCTAssertTrue(variables[1].hasKeyword(.var))
+        XCTAssertFalse(variables[1].hasKeyword(.let))
+        XCTAssertTrue(variables[2].hasKeyword(.var))
+        XCTAssertTrue(variables[3].hasKeyword(.var))
     }
 }

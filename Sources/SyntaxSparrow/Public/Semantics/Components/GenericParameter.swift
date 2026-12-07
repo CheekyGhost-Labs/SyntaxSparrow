@@ -34,6 +34,13 @@ public struct GenericParameter: DeclarationComponent {
     /// The generic parameter type, if any.
     public var type: String? { resolver.resolveType() }
 
+    /// Bool whether the generic parameter is a parameter pack, declared with the `each` keyword.
+    ///
+    /// For example:
+    /// - `<each T>` // `true`
+    /// - `<T>` // `false`
+    public var isParameterPack: Bool { resolver.resolveIsParameterPack() }
+
     // MARK: - Properties: SyntaxChildCollecting
 
     private(set) var resolver: GenericParameterSemanticsResolver

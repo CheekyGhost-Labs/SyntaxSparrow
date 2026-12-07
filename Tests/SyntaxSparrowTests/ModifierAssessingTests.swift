@@ -717,3 +717,25 @@ final class ModifierAssessingTests: XCTestCase {
         XCTAssertTrue(instanceUnderTest.typealiases[3].isFilePrivate)
     }
 }
+
+// MARK: - Static
+
+extension ModifierAssessingTests {
+    func test_modifierAssessing_static_willResolveExpectedValues() {
+        let source = #"""
+        struct Example {
+            static var shared: Example
+            var name: String
+            static func make() {}
+            func load() {}
+        }
+        """#
+        instanceUnderTest.updateToSource(source)
+        instanceUnderTest.collectChildren()
+        let example = instanceUnderTest.structures[0]
+        XCTAssertTrue(example.variables[0].isStatic)
+        XCTAssertFalse(example.variables[1].isStatic)
+        XCTAssertTrue(example.functions[0].isStatic)
+        XCTAssertFalse(example.functions[1].isStatic)
+    }
+}

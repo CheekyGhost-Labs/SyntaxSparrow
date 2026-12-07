@@ -34,6 +34,17 @@ public struct GenericParameter: DeclarationComponent {
     /// The generic parameter type, if any.
     public var type: String? { resolver.resolveType() }
 
+    /// The ``SyntaxSparrow/EntityType`` of the generic parameter's inherited type (its inline constraint), if any.
+    ///
+    /// For example:
+    /// - `<T: Equatable>` // `.simple("Equatable")`
+    /// - `<T: AnyObject & Sendable>` // `.composition([.simple("AnyObject"), .simple("Sendable")])`
+    /// - `<T: Collection<Int>>` // `.generic(name: "Collection", arguments: [.simple("Int")])`
+    /// - `<T>` // `nil`
+    ///
+    /// - See: ``SyntaxSparrow/GenericParameter/type`` for the inherited type as written.
+    public var inheritedType: EntityType? { resolver.resolveInheritedType() }
+
     /// Bool whether the generic parameter is a parameter pack, declared with the `each` keyword.
     ///
     /// For example:

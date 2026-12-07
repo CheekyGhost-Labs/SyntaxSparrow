@@ -38,6 +38,11 @@ struct GenericParameterSemanticsResolver: SemanticsResolving {
         node.inheritedType?.description.trimmed
     }
 
+    func resolveInheritedType() -> EntityType? {
+        guard let inheritedType = node.inheritedType else { return nil }
+        return EntityType(inheritedType)
+    }
+
     func resolveIsParameterPack() -> Bool {
         // swift-syntax 601 (Swift 6.1+) renamed `eachKeyword` to `specifier`
         #if swift(>=6.1)

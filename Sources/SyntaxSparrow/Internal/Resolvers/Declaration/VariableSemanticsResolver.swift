@@ -78,6 +78,18 @@ struct VariableSemanticsResolver: SemanticsResolving {
         return Attribute.fromAttributeList(parent.attributes)
     }
 
+    func resolveKeywordKind() -> Variable.Keyword? {
+        guard let parent = node.context?.as(VariableDeclSyntax.self) else { return nil }
+        switch parent.bindingSpecifier.tokenKind {
+        case .keyword(.let):
+            return .let
+        case .keyword(.var):
+            return .var
+        default:
+            return nil
+        }
+    }
+
     func resolveKeyword() -> String {
         guard let parent = node.context?.as(VariableDeclSyntax.self) else { return "" }
         return parent.bindingSpecifier.text.trimmed

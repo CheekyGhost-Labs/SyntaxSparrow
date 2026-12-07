@@ -410,7 +410,7 @@ final class DeinitializerTests: XCTestCase {
         XCTAssertNil(enumCase.associatedValues[0].secondName)
         XCTAssertFalse(enumCase.associatedValues[0].isLabelOmitted)
         XCTAssertFalse(enumCase.associatedValues[0].isVariadic)
-        XCTAssertEqual(enumCase.associatedValues[0].type, .simple("String?"))
+        XCTAssertEqual(enumCase.associatedValues[0].type, .optional(.simple("String")))
         XCTAssertEqual(enumCase.associatedValues[0].isOptional, true)
         XCTAssertFalse(enumCase.associatedValues[0].isInOut)
         XCTAssertEqual(enumCase.associatedValues[0].rawType, "String?")
@@ -448,7 +448,7 @@ final class DeinitializerTests: XCTestCase {
         XCTAssertEqual(enumCase.associatedValues[0].secondName, "name")
         XCTAssertTrue(enumCase.associatedValues[0].isLabelOmitted)
         XCTAssertFalse(enumCase.associatedValues[0].isVariadic)
-        XCTAssertEqual(enumCase.associatedValues[0].type, .simple("String?"))
+        XCTAssertEqual(enumCase.associatedValues[0].type, .optional(.simple("String")))
         XCTAssertEqual(enumCase.associatedValues[0].isOptional, true)
         XCTAssertFalse(enumCase.associatedValues[0].isInOut)
         XCTAssertEqual(enumCase.associatedValues[0].rawType, "String?")
@@ -467,7 +467,7 @@ final class DeinitializerTests: XCTestCase {
         XCTAssertEqual(enumCase.associatedValues[0].secondName, nil)
         XCTAssertFalse(enumCase.associatedValues[0].isLabelOmitted)
         XCTAssertTrue(enumCase.associatedValues[0].isVariadic)
-        XCTAssertEqual(enumCase.associatedValues[0].type, .simple("String..."))
+        XCTAssertEqual(enumCase.associatedValues[0].type, .variadic(.simple("String")))
         XCTAssertEqual(enumCase.associatedValues[0].isOptional, false)
         XCTAssertFalse(enumCase.associatedValues[0].isInOut)
         XCTAssertEqual(enumCase.associatedValues[0].rawType, "String...") // see if can get ellipsis
@@ -486,7 +486,7 @@ final class DeinitializerTests: XCTestCase {
         XCTAssertEqual(enumCase.associatedValues[0].secondName, "names")
         XCTAssertTrue(enumCase.associatedValues[0].isLabelOmitted)
         XCTAssertTrue(enumCase.associatedValues[0].isVariadic)
-        XCTAssertEqual(enumCase.associatedValues[0].type, .simple("String?..."))
+        XCTAssertEqual(enumCase.associatedValues[0].type, .variadic(.optional(.simple("String"))))
         XCTAssertEqual(enumCase.associatedValues[0].isOptional, true)
         XCTAssertFalse(enumCase.associatedValues[0].isInOut)
         XCTAssertEqual(enumCase.associatedValues[0].rawType, "String?...") // see if can get ellipsis
@@ -517,7 +517,7 @@ final class DeinitializerTests: XCTestCase {
         XCTAssertEqual(enumCase.associatedValues[1].secondName, nil)
         XCTAssertFalse(enumCase.associatedValues[1].isLabelOmitted)
         XCTAssertFalse(enumCase.associatedValues[1].isVariadic)
-        XCTAssertEqual(enumCase.associatedValues[1].type, .simple("Int?"))
+        XCTAssertEqual(enumCase.associatedValues[1].type, .optional(.simple("Int")))
         XCTAssertEqual(enumCase.associatedValues[1].isOptional, true)
         XCTAssertFalse(enumCase.associatedValues[1].isInOut)
         XCTAssertEqual(enumCase.associatedValues[1].rawType, "Int?")
@@ -549,7 +549,7 @@ final class DeinitializerTests: XCTestCase {
         XCTAssertEqual(enumCase.associatedValues[1].secondName, nil)
         XCTAssertFalse(enumCase.associatedValues[1].isLabelOmitted)
         XCTAssertFalse(enumCase.associatedValues[1].isVariadic)
-        XCTAssertEqual(enumCase.associatedValues[1].type, .simple("Int?"))
+        XCTAssertEqual(enumCase.associatedValues[1].type, .optional(.simple("Int")))
         XCTAssertEqual(enumCase.associatedValues[1].isOptional, true)
         XCTAssertFalse(enumCase.associatedValues[1].isInOut)
         XCTAssertNil(enumCase.associatedValues[1].defaultArgument)
@@ -575,13 +575,13 @@ final class DeinitializerTests: XCTestCase {
         XCTAssertEqual(enumCase.associatedValues[0].rawType, "(name: String, age: Int?)?")
         XCTAssertEqual(enumCase.associatedValues[0].description, "person: (name: String, age: Int?)?")
 
-        if case let EntityType.tuple(tuple) = enumCase.associatedValues[0].type {
+        if case let EntityType.optional(.tuple(tuple)) = enumCase.associatedValues[0].type {
             XCTAssertEqual(tuple.elements.count, 2)
             XCTAssertTrue(tuple.isOptional)
             XCTAssertEqual(tuple.elements[0].type, .simple("String"))
             XCTAssertEqual(tuple.elements[0].name, "name")
             XCTAssertNil(tuple.elements[0].secondName)
-            XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+            XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
             XCTAssertEqual(tuple.elements[1].name, "age")
             XCTAssertNil(tuple.elements[1].secondName)
             XCTAssertTrue(tuple.elements[1].isOptional)
@@ -649,7 +649,7 @@ final class DeinitializerTests: XCTestCase {
         XCTAssertEqual(enumCase.associatedValues[0].rawType, "((Int) -> Void)?")
         XCTAssertEqual(enumCase.associatedValues[0].description, "_ handler: ((Int) -> Void)?")
 
-        if case let EntityType.closure(closure) = enumCase.associatedValues[0].type {
+        if case let EntityType.optional(.closure(closure)) = enumCase.associatedValues[0].type {
             XCTAssertEqual(closure.output, .void("Void", false))
             XCTAssertTrue(closure.isVoidOutput)
             XCTAssertTrue(closure.isOptional)
@@ -689,8 +689,8 @@ final class DeinitializerTests: XCTestCase {
         XCTAssertEqual(enumCase.associatedValues[0].rawType, "((name: String, age: Int) -> String?)?")
         XCTAssertEqual(enumCase.associatedValues[0].description, "_ handler: ((name: String, age: Int) -> String?)?")
 
-        if case let EntityType.closure(closure) = enumCase.associatedValues[0].type {
-            XCTAssertEqual(closure.output, .simple("String?"))
+        if case let EntityType.optional(.closure(closure)) = enumCase.associatedValues[0].type {
+            XCTAssertEqual(closure.output, .optional(.simple("String")))
             XCTAssertFalse(closure.isVoidOutput)
             XCTAssertTrue(closure.isOptional)
             XCTAssertTrue(closure.isEscaping)
@@ -753,7 +753,7 @@ final class DeinitializerTests: XCTestCase {
         XCTAssertEqual(enumCase.associatedValues[0].rawType, "Result<String, Error>?")
         XCTAssertEqual(enumCase.associatedValues[0].description, "processResult: Result<String, Error>?")
 
-        if case let EntityType.result(result) = enumCase.associatedValues[0].type {
+        if case let EntityType.optional(.result(result)) = enumCase.associatedValues[0].type {
             XCTAssertEqual(result.successType, .simple("String"))
             XCTAssertEqual(result.failureType, .simple("Error"))
             XCTAssertTrue(result.isOptional)

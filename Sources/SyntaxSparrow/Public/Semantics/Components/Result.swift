@@ -44,7 +44,7 @@ public struct Result: Hashable, Equatable, CustomStringConvertible {
     /// Result<String?, Error>
     /// Result<String, Error>
     /// ```
-    /// - The `successType` is `.simple("String?")` and `outputIsOptional` is `true`
+    /// - The `successType` is `.optional(.simple("String"))` and `outputIsOptional` is `true`
     /// - The `successType` is `.simple("String")` and `outputIsOptional` is `false`
     ///
     /// **Note:** Value will be `false` when the `output` is `nil`
@@ -79,7 +79,6 @@ public struct Result: Hashable, Equatable, CustomStringConvertible {
     // MARK: - CustomStringConvertible
 
     public var description: String {
-        let base = resolver.node.description.trimmed
-        return base + (isOptional ? "?" : "")
+        resolver.node.description.trimmed
     }
 }

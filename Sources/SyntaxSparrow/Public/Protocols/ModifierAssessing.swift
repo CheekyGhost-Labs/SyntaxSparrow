@@ -67,7 +67,7 @@ public protocol ModifierAssessing {
     /// ```
     var isFilePrivate: Bool { get }
 
-    /// Returns `true` when the `private` keyword is within the collection with no detail assigned.
+    /// Returns `true` when the `final` keyword is within the collection with no detail assigned.
     ///
     /// For example:
     /// ```swift
@@ -76,6 +76,15 @@ public protocol ModifierAssessing {
     /// final class SomeType {}
     /// ```
     var isFinal: Bool { get }
+
+    /// Returns `true` when the `static` keyword is within the collection with no detail assigned.
+    ///
+    /// For example:
+    /// ```swift
+    /// static var name: String = ""
+    /// static func executeOrder66() {}
+    /// ```
+    var isStatic: Bool { get }
 
     /// Will return true when the ``ModifierAssessing/modifiers`` collection contains a modifier whose ``Modifier/name`` matches the given keyword.
     ///
@@ -105,6 +114,8 @@ extension ModifierAssessing {
     public var isFilePrivate: Bool { containsModifierWithKeyword(.fileprivate) }
 
     public var isFinal: Bool { containsModifierWithKeyword(.final) }
+
+    public var isStatic: Bool { containsModifierWithKeyword(.static) }
 
     public var isInternal: Bool {
         (!isPublic && !isOpen && !isPrivate && !isFilePrivate) || containsModifierWithKeyword(.internal)

@@ -24,6 +24,16 @@ import SwiftSyntax
 /// The `Variable` struct also conforms to `SyntaxSourceLocationResolving`, allowing you to determine where in the source file the variable
 /// declaration is located.
 public struct Variable: Declaration {
+    // MARK: - Supplementary
+
+    /// The keywords a variable can be declared with.
+    public enum Keyword: Hashable, Sendable {
+        /// A constant: `let name: String`
+        case `let`
+        /// A variable: `var name: String`
+        case `var`
+    }
+
     // MARK: - Properties: Declaration
 
     public var node: PatternBindingSyntax { resolver.node }
@@ -64,6 +74,13 @@ public struct Variable: Declaration {
     ///
     /// i.e: `"let"` or `"var"`
     public var keyword: String { resolver.resolveKeyword() }
+
+    /// Will return `true` when the variable is declared with the given keyword.
+    ///
+    /// For example, `variable.hasKeyword(.let)` is `true` for `let name: String`
+    public func hasKeyword(_ keyword: Keyword) -> Bool {
+        resolver.resolveKeywordKind() == keyword
+    }
 
     /// The variable name.
     ///

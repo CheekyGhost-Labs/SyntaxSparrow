@@ -74,7 +74,7 @@ public struct Subscript: Declaration {
     /// subscript(key: Int) -> String?
     /// subscript(key: Int) -> String
     /// ```
-    /// - The first subscript `returnType` is `.simple("String?")` and `returnTypeIsOptional` is `true`
+    /// - The first subscript `returnType` is `.optional(.simple("String"))` and `returnTypeIsOptional` is `true`
     /// - The first subscript `returnType` is `.simple("String")` and `returnTypeIsOptional` is `false`
     public var returnTypeIsOptional: Bool { resolver.resolveReturnTypeIsOptional() }
 

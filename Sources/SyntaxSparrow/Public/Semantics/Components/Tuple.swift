@@ -56,7 +56,6 @@ public struct Tuple: Hashable, Equatable, CustomStringConvertible {
     // MARK: - CustomStringConvertible
 
     public var description: String {
-        let base = elements.signatureInputString()
-        return isOptional ? "\(base)?" : base
+        elements.signatureInputString()
     }
 }

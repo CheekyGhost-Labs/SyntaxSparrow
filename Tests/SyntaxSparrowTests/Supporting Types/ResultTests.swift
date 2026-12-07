@@ -49,13 +49,16 @@ final class ResultTests: XCTestCase {
                     XCTAssertEqual(wrappedResult.successType, .simple("String"))
                     XCTAssertFalse(wrappedResult.successTypeIsOptional)
                 case 1:
-                    XCTAssertEqual(wrappedResult.successType, .simple("String?"))
+                    XCTAssertEqual(wrappedResult.successType, .optional(.simple("String")))
                     XCTAssertTrue(wrappedResult.successTypeIsOptional)
                 case 2:
                     XCTAssertTrue(wrappedResult.successType.isClosure)
                     XCTAssertFalse(wrappedResult.successTypeIsOptional)
                 case 3:
-                    XCTAssertTrue(wrappedResult.successType.isClosure)
+                    guard case let .optional(wrapped) = wrappedResult.successType else {
+                        return XCTFail("success type should be optional")
+                    }
+                    XCTAssertTrue(wrapped.isClosure)
                     XCTAssertTrue(wrappedResult.successTypeIsOptional)
                 case 4:
                     XCTAssertTrue(wrappedResult.successType.isTuple)

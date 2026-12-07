@@ -160,7 +160,7 @@ final class TypealiasTests: XCTestCase {
         XCTAssertEqual(typealiasDecl.modifiers[0].name, "public")
         XCTAssertEqual(typealiasDecl.keyword, "typealias")
         XCTAssertEqual(typealiasDecl.name, "MyCustomType")
-        XCTAssertEqual(typealiasDecl.initializedType, .simple("Int?"))
+        XCTAssertEqual(typealiasDecl.initializedType, .optional(.simple("Int")))
         XCTAssertEqual(typealiasDecl.genericParameters.count, 0)
         XCTAssertEqual(typealiasDecl.genericRequirements.count, 0)
         AssertSourceDetailsEquals(

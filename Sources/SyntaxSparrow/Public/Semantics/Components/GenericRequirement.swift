@@ -8,29 +8,38 @@
 import Foundation
 import SwiftSyntax
 
-/// Class representing a generic requirement on a declaration.
+/// Struct representing a requirement in a generic `where` clause.
 ///
-/// A generic type ofr function can specify one or more requirements as part of a `generic where clause` before the opening curly brace `{` of it's
-/// body.
-/// Each generic requirement establishes a relation between two type identifiers.
+/// A generic type or function can specify one or more requirements in a `where` clause before the opening curly brace `{`
+/// of its body. Each requirement establishes a ``SyntaxSparrow/GenericRequirement/Relation`` between a left-hand side and a
+/// right-hand side.
 ///
 /// For example, in the following declaration, two generic requirements are defined:
 /// ```swift
-/// func difference<C1: Collection, C3: Collection>(between lhs: C1, and rhs: C2) -> [C1.Element]
+/// func difference<C1: Collection, C2: Collection>(between lhs: C1, and rhs: C2) -> [C1.Element]
 ///     where C1.Element: Equatable, C1.Element == C2.Element { ... }
 /// ```
-/// - The first requirement defines a `conformance` relation between the types identified in `C1.Element` and `Equatable`
-/// - The first requirement defines a `sameType` relation between the types identified in `C1.Element` and `C2.Element`
+/// | Requirement | `relation` | `leftTypeIdentifier` | `rightTypeIdentifier` |
+/// |---|---|---|---|
+/// | `C1.Element: Equatable` | `.conformance` | `"C1.Element"` | `"Equatable"` |
+/// | `C1.Element == C2.Element` | `.sameType` | `"C1.Element"` | `"C2.Element"` |
 ///
-/// A requirement may also be a `layout` relation, which specifies a constraint on the memory layout of an associated type.
-/// For example, the following declaration defines a `layout` relation
+/// Class constraints such as `Self: AnyObject` or `T: AnyObject` are `.conformance` relations:
 /// ```swift
-/// protocol P where Self: AnyObject {...}
+/// protocol Cache where Self: AnyObject { ... }
 /// ```
-/// - The layout relation defines an `AnyObject` constraint: Specifying that an associated type must be a class type.
-/// **Note:** All `layout` relation requirements will have a `leftTypeIdentifier` of `Self`. While not explicitly defined in the requirement itself,
-/// it is a
-/// pre-requisite for the declaration.
+/// | Requirement | `relation` | `leftTypeIdentifier` | `rightTypeIdentifier` |
+/// |---|---|---|---|
+/// | `Self: AnyObject` | `.conformance` | `"Self"` | `"AnyObject"` |
+///
+/// A `.layout` relation is only used for the underscored layout constraints, such as `_Trivial`, `_TrivialAtMost` or
+/// `_NativeClass`. These are rarely seen outside the standard library (mostly within `@_specialize` attributes).
+/// ```swift
+/// func copy<T>(_ value: T) where T: _Trivial(32) { ... }
+/// ```
+/// | Requirement | `relation` | `leftTypeIdentifier` | `rightTypeIdentifier` |
+/// |---|---|---|---|
+/// | `T: _Trivial(32)` | `.layout` | `"T"` | `"_Trivial(32)"` |
 public struct GenericRequirement: DeclarationComponent {
     // MARK: - Supplementary
 
@@ -57,14 +66,18 @@ public struct GenericRequirement: DeclarationComponent {
          */
         case conformance
 
-        /// A layout requirement specifies a constraint on the memory layout of an associated type.
-        /// i.e It could specify that the associated type must be a class (reference type), or that it must be a type that doesn't have a known size
-        /// at compile time (e.g., an existential type).
+        /// The type on the left-hand side has the memory layout described on the right-hand side, using one of the
+        /// underscored layout constraints (such as `_Trivial`, `_TrivialAtMost` or `_NativeClass`).
+        ///
         /// For example:
         /// ```swift
-        /// protocol P where Self: AnyObject {...}
+        /// func copy<T>(_ value: T) where T: _Trivial(32) { ... }
         /// ```
-        /// - AnyObject constraint: Specifies that an associated type must be a class type.
+        /// - `leftTypeIdentifier` is `"T"`
+        /// - `rightTypeIdentifier` is `"_Trivial(32)"`
+        ///
+        /// **Note:** Class constraints such as `T: AnyObject` are not layout requirements; they are ``conformance``
+        /// relations.
         case layout
     }
 
@@ -77,12 +90,22 @@ public struct GenericRequirement: DeclarationComponent {
     /// The relation between the two identified types.
     public var relation: Relation { resolver.resolveRelation() }
 
-    /// The identifier for the left-hand side type.
-    /// **Note:** When the relation is `.layout` the value will always be `Self`. While this is accurate, it is worth noting that it is not directly
-    /// declared in he requirement
+    /// The left-hand side of the requirement: the type being constrained.
+    ///
+    /// For example:
+    /// - `where T: Equatable` // `"T"`
+    /// - `where C.Element == Int` // `"C.Element"`
+    /// - `where Self: AnyObject` // `"Self"`
+    /// - `where T: _Trivial(32)` // `"T"`
     public var leftTypeIdentifier: String { resolver.resolveLeftType() }
 
-    /// The identifier for the right-hand side type.
+    /// The right-hand side of the requirement: the type or layout constraint the left-hand side must satisfy.
+    ///
+    /// For example:
+    /// - `where T: Equatable` // `"Equatable"`
+    /// - `where C.Element == Int` // `"Int"`
+    /// - `where Self: AnyObject` // `"AnyObject"`
+    /// - `where T: _Trivial(32)` // `"_Trivial(32)"` (a layout constraint, not a type)
     public var rightTypeIdentifier: String { resolver.resolveRightType() }
 
     // MARK: - Properties: SyntaxChildCollecting

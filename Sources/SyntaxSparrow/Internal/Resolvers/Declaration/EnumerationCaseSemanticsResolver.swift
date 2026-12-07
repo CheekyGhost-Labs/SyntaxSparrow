@@ -56,6 +56,14 @@ struct EnumerationCaseSemanticsResolver: SemanticsResolving {
         } ?? []
     }
 
+    func resolveLeadingTrivia() -> TriviaType {
+        TriviaType(node: withParent(\.leadingTrivia) ?? node.leadingTrivia)
+    }
+
+    func resolveTrailingTrivia() -> TriviaType {
+        TriviaType(node: withParent(\.trailingTrivia) ?? node.trailingTrivia)
+    }
+
     func resolveRawValue() -> String? {
         node.rawValue?.value.description.trimmed
     }

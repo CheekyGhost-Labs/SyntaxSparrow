@@ -41,6 +41,14 @@ public struct Variable: Declaration {
         node.firstParent(returning: { $0.as(VariableDeclSyntax.self) })?.as(VariableDeclSyntax.self)
     }
 
+    /// The trivia before the variable declaration. Every binding in a declaration such as `var first, second: Int`
+    /// shares the trivia of the enclosing `VariableDeclSyntax`.
+    public var leadingTrivia: TriviaType { resolver.resolveLeadingTrivia() }
+
+    /// The trivia after the variable declaration. Every binding in a declaration shares the trivia of the enclosing
+    /// `VariableDeclSyntax`.
+    public var trailingTrivia: TriviaType { resolver.resolveTrailingTrivia() }
+
     // MARK: - Properties
 
     /// Array of attributes found in the declaration.

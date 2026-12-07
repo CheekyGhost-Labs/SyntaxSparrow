@@ -23,6 +23,14 @@ public extension Enumeration {
 
         public var node: EnumCaseElementSyntax { resolver.node }
 
+        /// The trivia before the case declaration. Every case in a declaration such as `case first, second` shares the
+        /// trivia of the enclosing `EnumCaseDeclSyntax`.
+        public var leadingTrivia: TriviaType { resolver.resolveLeadingTrivia() }
+
+        /// The trivia after the case declaration. Every case in a declaration shares the trivia of the enclosing
+        /// `EnumCaseDeclSyntax`.
+        public var trailingTrivia: TriviaType { resolver.resolveTrailingTrivia() }
+
         // MARK: - Properties
 
         /// Array of attributes found in the declaration.

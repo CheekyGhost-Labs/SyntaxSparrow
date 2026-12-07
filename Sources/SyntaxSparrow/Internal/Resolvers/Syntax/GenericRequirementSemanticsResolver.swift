@@ -32,8 +32,8 @@ struct GenericRequirementSemanticsResolver: SemanticsResolving {
             return syntax.leftType.description.trimmed
         case let .conformanceRequirement(syntax):
             return syntax.leftType.description.trimmed
-        case .layoutRequirement:
-            return "Self"
+        case let .layoutRequirement(syntax):
+            return syntax.type.description.trimmed
         }
     }
 
@@ -44,8 +44,20 @@ struct GenericRequirementSemanticsResolver: SemanticsResolving {
         case let .conformanceRequirement(syntax):
             return syntax.rightType.description.trimmed
         case let .layoutRequirement(syntax):
-            return syntax.type.description.trimmed
+            return resolveLayoutConstraint(syntax)
         }
+    }
+
+    /// Resolves the layout constraint as written, including any size and alignment. i.e `_Trivial(32, 8)`
+    func resolveLayoutConstraint(_ syntax: LayoutRequirementSyntax) -> String {
+        var constraint = syntax.layoutSpecifier.text.trimmed
+        guard let size = syntax.size else { return constraint }
+        constraint += "(\(size.text.trimmed)"
+        if let alignment = syntax.alignment {
+            constraint += ", \(alignment.text.trimmed)"
+        }
+        constraint += ")"
+        return constraint
     }
 
     func resolveRelation() -> GenericRequirement.Relation {

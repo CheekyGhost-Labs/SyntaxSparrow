@@ -88,6 +88,16 @@ struct VariableSemanticsResolver: SemanticsResolving {
         return parent.modifiers.map { Modifier(node: $0) }
     }
 
+    func resolveLeadingTrivia() -> TriviaType {
+        guard let parent = node.context?.as(VariableDeclSyntax.self) else { return TriviaType(node: node.leadingTrivia) }
+        return TriviaType(node: parent.leadingTrivia)
+    }
+
+    func resolveTrailingTrivia() -> TriviaType {
+        guard let parent = node.context?.as(VariableDeclSyntax.self) else { return TriviaType(node: node.trailingTrivia) }
+        return TriviaType(node: parent.trailingTrivia)
+    }
+
     func resolveInitializedValue() -> String? {
         node.initializer?.value.description.trimmed
     }

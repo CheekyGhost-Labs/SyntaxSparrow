@@ -108,6 +108,29 @@ public struct GenericRequirement: DeclarationComponent {
     /// - `where T: _Trivial(32)` // `"_Trivial(32)"` (a layout constraint, not a type)
     public var rightTypeIdentifier: String { resolver.resolveRightType() }
 
+    /// The ``SyntaxSparrow/EntityType`` of the left-hand side: the type being constrained.
+    ///
+    /// For example:
+    /// - `where T: Equatable` // `.simple("T")`
+    /// - `where C.Element == Int` // `.member(base: .simple("C"), name: "Element", arguments: [])`
+    /// - `where Self: AnyObject` // `.simple("Self")`
+    /// - `where T: _Trivial(32)` // `.simple("T")`
+    ///
+    /// - See: ``SyntaxSparrow/GenericRequirement/leftTypeIdentifier`` for the left-hand side as written.
+    public var leftType: EntityType { resolver.resolveLeftEntityType() }
+
+    /// The ``SyntaxSparrow/EntityType`` of the right-hand side: the type the left-hand side must satisfy.
+    ///
+    /// For example:
+    /// - `where T: Equatable` // `.simple("Equatable")`
+    /// - `where T: Equatable & Sendable` // `.composition([.simple("Equatable"), .simple("Sendable")])`
+    /// - `where C.Element == Int` // `.simple("Int")`
+    /// - `where T: _Trivial(32)` // `nil`, as a layout constraint is not a type (see
+    ///   ``SyntaxSparrow/GenericRequirement/rightTypeIdentifier`` for `"_Trivial(32)"`)
+    ///
+    /// **Note:** A value in a same-type requirement (`where N == 3`) resolves as `.simple("3")`.
+    public var rightType: EntityType? { resolver.resolveRightEntityType() }
+
     // MARK: - Properties: SyntaxChildCollecting
 
     private(set) var resolver: GenericRequirementSemanticsResolver

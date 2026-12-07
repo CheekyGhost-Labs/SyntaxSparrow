@@ -67,3 +67,31 @@ final class GenericRequirementTests: XCTestCase {
         XCTAssertEqual(requirements.map(\.rightTypeIdentifier), ["_Trivial(32)", "_TrivialAtMost(64, 8)", "_NativeClass"])
     }
 }
+
+// MARK: - Entity Types
+
+extension GenericRequirementTests {
+    func test_entityTypes_willResolveStructuredSides() throws {
+        let source = "func example<C: Collection, T>(_ value: C, _ other: T) where C.Element == Int, T: Equatable & Sendable {}"
+        let requirements = try requirements(in: source)
+        XCTAssertEqual(requirements[0].leftType, .member(base: .simple("C"), name: "Element", arguments: []))
+        XCTAssertEqual(requirements[0].rightType, .simple("Int"))
+        XCTAssertEqual(requirements[1].leftType, .simple("T"))
+        XCTAssertEqual(requirements[1].rightType, .composition([.simple("Equatable"), .simple("Sendable")]))
+    }
+
+    #if swift(>=6.1)
+    func test_entityTypes_forValueSameType_willResolveValueAsWritten() throws {
+        let requirement = try XCTUnwrap(try requirements(in: "func example<let N: Int>() where N == 3 {}").first)
+        XCTAssertEqual(requirement.relation, .sameType)
+        XCTAssertEqual(requirement.leftType, .simple("N"))
+        XCTAssertEqual(requirement.rightType, .simple("3"))
+    }
+    #endif
+
+    func test_entityTypes_forLayoutConstraint_willHaveNoRightType() throws {
+        let requirement = try XCTUnwrap(try requirements(in: "func example<T>(_ value: T) where T: _Trivial(32) {}").first)
+        XCTAssertEqual(requirement.leftType, .simple("T"))
+        XCTAssertNil(requirement.rightType)
+    }
+}

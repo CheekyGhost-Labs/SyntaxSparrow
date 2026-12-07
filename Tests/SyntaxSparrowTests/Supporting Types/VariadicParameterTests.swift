@@ -51,8 +51,8 @@ final class VariadicParameterTests: XCTestCase {
         let input = try XCTUnwrap(instanceUnderTest.functions.first?.signature.input)
         XCTAssertEqual(input.count, 4)
         try assertParameter(input[0], type: .simple("String"), rawType: "String", isVariadic: false)
-        try assertParameter(input[1], type: .simple("Int?"), rawType: "Int?", isVariadic: false)
-        try assertParameter(input[2], type: .simple("Int..."), rawType: "Int...", isVariadic: true)
+        try assertParameter(input[1], type: .optional(.simple("Int")), rawType: "Int?", isVariadic: false)
+        try assertParameter(input[2], type: .variadic(.simple("Int")), rawType: "Int...", isVariadic: true)
         try assertParameter(input[3], type: .simple("String"), rawType: "String", isVariadic: false)
     }
 
@@ -64,7 +64,7 @@ final class VariadicParameterTests: XCTestCase {
         instanceUnderTest.collectChildren()
         let input = try XCTUnwrap(instanceUnderTest.functions.first?.signature.input)
         try assertParameter(input[0], type: .simple("String"), rawType: "String", isVariadic: false)
-        try assertParameter(input[1], type: .simple("String?..."), rawType: "String?...", isVariadic: true)
+        try assertParameter(input[1], type: .variadic(.optional(.simple("String"))), rawType: "String?...", isVariadic: true)
     }
 
     func test_initializer_parametersBeforeVariadic_willNotBeVariadic() throws {
@@ -77,7 +77,7 @@ final class VariadicParameterTests: XCTestCase {
         instanceUnderTest.collectChildren()
         let input = try XCTUnwrap(instanceUnderTest.structures.first?.initializers.first?.parameters)
         try assertParameter(input[0], type: .simple("String"), rawType: "String", isVariadic: false)
-        try assertParameter(input[1], type: .simple("Int..."), rawType: "Int...", isVariadic: true)
+        try assertParameter(input[1], type: .variadic(.simple("Int")), rawType: "Int...", isVariadic: true)
     }
 
     func test_laterFunctionInSameType_willNotLeakVariadic() throws {
@@ -91,7 +91,7 @@ final class VariadicParameterTests: XCTestCase {
         instanceUnderTest.collectChildren()
         let functions = try XCTUnwrap(instanceUnderTest.structures.first?.functions)
         try assertParameter(functions[0].signature.input[0], type: .simple("String"), rawType: "String", isVariadic: false)
-        try assertParameter(functions[1].signature.input[0], type: .simple("Int..."), rawType: "Int...", isVariadic: true)
+        try assertParameter(functions[1].signature.input[0], type: .variadic(.simple("Int")), rawType: "Int...", isVariadic: true)
     }
 
     func test_closureType_elementsBeforeVariadic_willNotBeVariadic() throws {
@@ -119,6 +119,6 @@ final class VariadicParameterTests: XCTestCase {
         let values = try XCTUnwrap(instanceUnderTest.enumerations.first?.cases.first?.associatedValues)
         XCTAssertEqual(values.count, 2)
         try assertParameter(values[0], type: .simple("String"), rawType: "String", isVariadic: false)
-        try assertParameter(values[1], type: .simple("Int..."), rawType: "Int...", isVariadic: true)
+        try assertParameter(values[1], type: .variadic(.simple("Int")), rawType: "Int...", isVariadic: true)
     }
 }

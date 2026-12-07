@@ -57,35 +57,18 @@ extension EntityType {
     }
 
     static func parseType(_ typeSyntax: TypeSyntaxProtocol, forceTuple: Bool = false) -> EntityType {
-        // Simple
-        if let simpleType = typeSyntax.as(IdentifierTypeSyntax.self) {
-            // Result
-            if let resultType = Result(simpleType) {
-                return .result(resultType)
-            }
-            // Array
-            if let arrayType = ArrayDecl(simpleType) {
-                return .array(arrayType)
-            }
-            // Set
-            if let setType = SetDecl(simpleType) {
-                return .set(setType)
-            }
-            // Dictionary
-            if let dictType = DictionaryDecl(simpleType) {
-                return .dictionary(dictType)
-            }
-            let isOptional = simpleType.resolveIsTypeOptional()
-            // Void check
-            if
-                let firstKind = simpleType.firstToken(viewMode: .fixedUp)?.tokenKind,
-                let resolved = resolveVoidType(from: firstKind, isOptional: isOptional)
-            {
-                return resolved
-            }
+        // Variadic: the `...` belongs to the parameter owning the type, so it wraps everything else
+        if isVariadicParameterType(typeSyntax) {
+            return .variadic(parseUnownedType(typeSyntax, forceTuple: forceTuple))
+        }
+        return parseUnownedType(typeSyntax, forceTuple: forceTuple)
+    }
 
-            let typeString = resolveSimpleTypeString(from: simpleType)
-            return .simple(typeString)
+    /// Parses the type without considering the parameter that owns it.
+    private static func parseUnownedType(_ typeSyntax: TypeSyntaxProtocol, forceTuple: Bool) -> EntityType {
+        // Identifier: plain names and generics, including those with dedicated cases (`Array<T>`, `Result<T, E>`)
+        if let identifierType = typeSyntax.as(IdentifierTypeSyntax.self) {
+            return parseIdentifierType(identifierType)
         }
 
         // Array
@@ -106,7 +89,7 @@ extension EntityType {
                 return parseType(innerElement.type)
             } else if tupleTypeSyntax.elements.isEmpty {
                 let isOptional = tupleTypeSyntax.resolveIsTypeOptional()
-                return voidType(withRawValue: "()", isOptional: isOptional)
+                return .void("()", isOptional)
             }
             let tuple = Tuple(node: tupleTypeSyntax)
             return .tuple(tuple)
@@ -118,12 +101,19 @@ extension EntityType {
             return .closure(closure)
         }
 
+        // Optional
         if let optionalType = typeSyntax.as(OptionalTypeSyntax.self) {
-            return parseType(optionalType.wrappedType)
+            return .optional(parseUnownedType(optionalType.wrappedType, forceTuple: false))
         }
 
+        // Implicitly unwrapped optional
+        if let unwrappedType = typeSyntax.as(ImplicitlyUnwrappedOptionalTypeSyntax.self) {
+            return .implicitlyUnwrapped(parseUnownedType(unwrappedType.wrappedType, forceTuple: false))
+        }
+
+        // Attributes and specifiers (`@escaping`, `inout`) are exposed by the owning parameter
         if let attributedType = typeSyntax.as(AttributedTypeSyntax.self) {
-            return parseType(attributedType.baseType)
+            return parseUnownedType(attributedType.baseType, forceTuple: forceTuple)
         }
 
         // Some or Any (Opaque/Existential)
@@ -136,21 +126,84 @@ extension EntityType {
             }
         }
 
-        // Fallback
-        if !typeSyntax.description.trimmed.isEmpty {
-            let typeString = resolveSimpleTypeString(from: typeSyntax)
-            return .simple(typeString)
+        // Member
+        if let memberType = typeSyntax.as(MemberTypeSyntax.self) {
+            return .member(
+                base: parseType(memberType.baseType),
+                name: memberType.name.text,
+                arguments: parseGenericArguments(memberType.genericArgumentClause)
+            )
         }
 
-        // Result
+        // Metatype
+        if let metatype = typeSyntax.as(MetatypeTypeSyntax.self) {
+            let kind: MetatypeKind
+            if metatype.metatypeSpecifier.tokenKind == .keyword(.Protocol) {
+                kind = .protocol
+            } else {
+                kind = .type
+            }
+            return .metatype(parseType(metatype.baseType), kind: kind)
+        }
+
+        // Composition
+        if let composition = typeSyntax.as(CompositionTypeSyntax.self) {
+            let types = composition.elements.map { parseType($0.type) }
+            return .composition(types)
+        }
+
+        // Parameter packs
+        if let packElement = typeSyntax.as(PackElementTypeSyntax.self) {
+            return .packElement(parseType(packElement.pack))
+        }
+        if let packExpansion = typeSyntax.as(PackExpansionTypeSyntax.self) {
+            return .packExpansion(parseType(packExpansion.repetitionPattern))
+        }
+
+        // Fallback
+        let description = typeSyntax.description.trimmed
+        if !description.isEmpty {
+            return .simple(description)
+        }
+
         return .empty
+    }
+
+    private static func parseIdentifierType(_ identifierType: IdentifierTypeSyntax) -> EntityType {
+        if let resultType = Result(identifierType) {
+            return .result(resultType)
+        }
+        if let arrayType = ArrayDecl(identifierType) {
+            return .array(arrayType)
+        }
+        if let setType = SetDecl(identifierType) {
+            return .set(setType)
+        }
+        if let dictType = DictionaryDecl(identifierType) {
+            return .dictionary(dictType)
+        }
+        let name = identifierType.name.text.trimmed
+        if name == "Void" {
+            let isOptional = identifierType.resolveIsTypeOptional()
+            return .void(name, isOptional)
+        }
+        let arguments = parseGenericArguments(identifierType.genericArgumentClause)
+        if arguments.isEmpty {
+            return .simple(name)
+        }
+        return .generic(name: name, arguments: arguments)
+    }
+
+    private static func parseGenericArguments(_ clause: GenericArgumentClauseSyntax?) -> [EntityType] {
+        guard let clause else { return [] }
+        return clause.arguments.map { EntityType($0.argument) }
     }
 
     static func parseElementList(_ syntax: TupleTypeElementListSyntax, forceTuple: Bool = false) -> EntityType {
         let tuple = Tuple(node: syntax)
         if getEmptyTuple(tuple) != nil {
             let isOptional = syntax.resolveIsSyntaxOptional()
-            return voidType(withRawValue: "()", isOptional: isOptional)
+            return .void("()", isOptional)
         }
         // This is probably not needed?
         if let resolvedSingleElement = getSingleTupleElement(tuple), !forceTuple {
@@ -190,64 +243,21 @@ extension EntityType {
         return nil
     }
 
-    private static func resolveSimpleTypeString(from typeSyntax: TypeSyntaxProtocol) -> String {
-        // Standard
-        let isOptional = typeSyntax.resolveIsTypeOptional()
-        var simpleType = typeSyntax.description.trimmed
-        // Need to check if parent parameter context (if any) is an optional. This has no parent parameter context so the type atm
-        // has no context. i.e if we had `"String?..." as the parameter type, the `simpleType` at the moment is "String".
-        // This developers looking at an `EntityType` outside of a parameter or variable context obtain the optional state both from the
-        // enum case, and receive an accurate text description.
-        if isOptional {
-            simpleType += "?"
-        }
-        if let ellipsis = resolveEllipsisToken(from: typeSyntax) {
-            simpleType += ellipsis.text.trimmed
-        }
-        return simpleType.trimmed
-    }
-
-    /// Resolves the ellipsis of the parameter or tuple element that owns the given type, so developers looking at an `EntityType`
-    /// obtain the accurate variadic type in the text description. i.e `values: Int...` would resolve `"Int..."`.
-    ///
-    /// The owner is found by walking up through any optional wrappers, as `String?...` is passed in as `String`.
-    private static func resolveEllipsisToken(from typeSyntax: TypeSyntaxProtocol) -> TokenSyntax? {
-        var owned = Syntax(typeSyntax)
-        while let parent = owned.parent, parent.is(OptionalTypeSyntax.self) || parent.is(ImplicitlyUnwrappedOptionalTypeSyntax.self) {
-            owned = parent
-        }
-        guard let owner = owned.parent else { return nil }
+    /// `true` when the type belongs to a parameter or tuple element declared as variadic. i.e `values: Int...`
+    private static func isVariadicParameterType(_ typeSyntax: TypeSyntaxProtocol) -> Bool {
+        guard let owner = typeSyntax.parent else { return false }
         if let parameter = owner.as(FunctionParameterSyntax.self) {
-            return parameter.ellipsis
+            return parameter.ellipsis != nil
         }
         if let parameter = owner.as(ClosureParameterSyntax.self) {
-            return parameter.ellipsis
+            return parameter.ellipsis != nil
         }
         if let element = owner.as(TupleTypeElementSyntax.self) {
-            return element.ellipsis
+            return element.ellipsis != nil
         }
         if let parameter = owner.as(EnumCaseParameterSyntax.self) {
-            return parameter.variadicEllipsis
+            return parameter.variadicEllipsis != nil
         }
-        return nil
-    }
-
-    private static func resolveVoidType(from tokenKind: TokenKind, isOptional: Bool) -> EntityType? {
-        switch tokenKind {
-        case .identifier("Void"):
-            return voidType(withRawValue: "Void", isOptional: isOptional)
-        case .identifier("()"):
-            return voidType(withRawValue: "()", isOptional: isOptional)
-        default:
-            return nil
-        }
-    }
-
-    private static func voidType(withRawValue value: String, isOptional: Bool) -> EntityType {
-        var rawType: String = value
-        if isOptional {
-            rawType += "?"
-        }
-        return .void(rawType, isOptional)
+        return false
     }
 }

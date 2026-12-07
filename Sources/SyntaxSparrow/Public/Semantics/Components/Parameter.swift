@@ -98,6 +98,19 @@ public struct Parameter: Equatable, Hashable, CustomStringConvertible {
     /// - The second parameter is variadic
     public var isVariadic: Bool { resolver.resolveIsVariadic() }
 
+    /// Bool whether the parameter accepts a parameter pack, expanded with the `repeat` keyword.
+    ///
+    /// For example, in the following declaration:
+    /// ```swift
+    /// func record<each T>(_ label: String, values: repeat each T)
+    /// ```
+    /// - The second parameter is a parameter pack, with a ``SyntaxSparrow/Parameter/type`` of
+    /// `.packExpansion(.packElement(.simple("T")))`
+    public var isParameterPack: Bool {
+        guard case .packExpansion = type else { return false }
+        return true
+    }
+
     /// Will return a `Bool` flag indicating if the closure declaration is marked as optional. `?`
     public var isOptional: Bool { resolver.resolveIsOptional() }
 

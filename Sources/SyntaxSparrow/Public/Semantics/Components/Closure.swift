@@ -122,7 +122,6 @@ public struct Closure: DeclarationComponent {
     // MARK: - CustomStringConvertible
 
     public var description: String {
-        let base = node.description.trimmed
-        return isOptional ? "(\(base))?" : base
+        node.description.trimmed
     }
 }

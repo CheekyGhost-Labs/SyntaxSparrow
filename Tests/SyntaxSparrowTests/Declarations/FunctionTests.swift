@@ -180,7 +180,7 @@ final class FunctionTests: XCTestCase {
         XCTAssertEqual(prefix.identifier, "¬")
         XCTAssertTrue(prefix.isOperator)
         XCTAssertEqual(prefix.operatorKind, .prefix)
-        XCTAssertEqual(prefix.signature.output, .simple("Bool?"))
+        XCTAssertEqual(prefix.signature.output, .optional(.simple("Bool")))
         XCTAssertEqual(prefix.signature.input.count, 1)
         XCTAssertEqual(prefix.signature.input[0].name, "value")
         XCTAssertNil(prefix.signature.input[0].secondName)
@@ -194,7 +194,7 @@ final class FunctionTests: XCTestCase {
         XCTAssertEqual(infix.signature.input.count, 2)
         XCTAssertEqual(infix.signature.input[0].name, "lhs")
         XCTAssertNil(infix.signature.input[0].secondName)
-        XCTAssertEqual(infix.signature.input[0].type, .simple("Int?"))
+        XCTAssertEqual(infix.signature.input[0].type, .optional(.simple("Int")))
         XCTAssertEqual(infix.signature.input[1].name, "rhs")
         XCTAssertNil(infix.signature.input[1].secondName)
         XCTAssertEqual(infix.signature.input[1].type, .simple("Int"))
@@ -299,7 +299,7 @@ final class FunctionTests: XCTestCase {
         if let outputType = function.signature.output, case let EntityType.array(array) = outputType {
             XCTAssertEqual(array.declType, .squareBrackets)
             XCTAssertFalse(array.isOptional)
-            XCTAssertEqual(array.elementType, .simple("C1.Element"))
+            XCTAssertEqual(array.elementType, .member(base: .simple("C1"), name: "Element", arguments: []))
         } else {
             XCTFail("function.signature.input[0] type should be Array")
         }
@@ -577,7 +577,7 @@ final class FunctionTests: XCTestCase {
         XCTAssertNil(function.signature.input[0].secondName)
         XCTAssertFalse(function.signature.input[0].isLabelOmitted)
         XCTAssertFalse(function.signature.input[0].isVariadic)
-        XCTAssertEqual(function.signature.input[0].type, .simple("String?"))
+        XCTAssertEqual(function.signature.input[0].type, .optional(.simple("String")))
         XCTAssertEqual(function.signature.input[0].isOptional, true)
         XCTAssertFalse(function.signature.input[0].isInOut)
         XCTAssertEqual(function.signature.input[0].rawType, "String?")
@@ -617,7 +617,7 @@ final class FunctionTests: XCTestCase {
         XCTAssertEqual(function.signature.input[0].secondName, "name")
         XCTAssertTrue(function.signature.input[0].isLabelOmitted)
         XCTAssertFalse(function.signature.input[0].isVariadic)
-        XCTAssertEqual(function.signature.input[0].type, .simple("String?"))
+        XCTAssertEqual(function.signature.input[0].type, .optional(.simple("String")))
         XCTAssertEqual(function.signature.input[0].isOptional, true)
         XCTAssertFalse(function.signature.input[0].isInOut)
         XCTAssertEqual(function.signature.input[0].rawType, "String?")
@@ -637,7 +637,7 @@ final class FunctionTests: XCTestCase {
         XCTAssertEqual(function.signature.input[0].secondName, nil)
         XCTAssertFalse(function.signature.input[0].isLabelOmitted)
         XCTAssertTrue(function.signature.input[0].isVariadic)
-        XCTAssertEqual(function.signature.input[0].type, .simple("String..."))
+        XCTAssertEqual(function.signature.input[0].type, .variadic(.simple("String")))
         XCTAssertEqual(function.signature.input[0].isOptional, false)
         XCTAssertFalse(function.signature.input[0].isInOut)
         XCTAssertEqual(function.signature.input[0].rawType, "String...") // see if can get ellipsis
@@ -657,7 +657,7 @@ final class FunctionTests: XCTestCase {
         XCTAssertEqual(function.signature.input[0].secondName, "names")
         XCTAssertTrue(function.signature.input[0].isLabelOmitted)
         XCTAssertTrue(function.signature.input[0].isVariadic)
-        XCTAssertEqual(function.signature.input[0].type, .simple("String?..."))
+        XCTAssertEqual(function.signature.input[0].type, .variadic(.optional(.simple("String"))))
         XCTAssertEqual(function.signature.input[0].isOptional, true)
         XCTAssertFalse(function.signature.input[0].isInOut)
         XCTAssertEqual(function.signature.input[0].rawType, "String?...") // see if can get ellipsis
@@ -689,7 +689,7 @@ final class FunctionTests: XCTestCase {
         XCTAssertEqual(function.signature.input[1].secondName, nil)
         XCTAssertFalse(function.signature.input[1].isLabelOmitted)
         XCTAssertFalse(function.signature.input[1].isVariadic)
-        XCTAssertEqual(function.signature.input[1].type, .simple("Int?"))
+        XCTAssertEqual(function.signature.input[1].type, .optional(.simple("Int")))
         XCTAssertEqual(function.signature.input[1].isOptional, true)
         XCTAssertFalse(function.signature.input[1].isInOut)
         XCTAssertEqual(function.signature.input[1].rawType, "Int?")
@@ -723,7 +723,7 @@ final class FunctionTests: XCTestCase {
         XCTAssertEqual(function.signature.input[1].secondName, nil)
         XCTAssertFalse(function.signature.input[1].isLabelOmitted)
         XCTAssertFalse(function.signature.input[1].isVariadic)
-        XCTAssertEqual(function.signature.input[1].type, .simple("Int?"))
+        XCTAssertEqual(function.signature.input[1].type, .optional(.simple("Int")))
         XCTAssertEqual(function.signature.input[1].isOptional, true)
         XCTAssertFalse(function.signature.input[1].isInOut)
         XCTAssertNil(function.signature.input[1].defaultArgument)
@@ -750,17 +750,17 @@ final class FunctionTests: XCTestCase {
         XCTAssertEqual(function.signature.input[0].rawType, "(name: String, age: Int?)?")
         XCTAssertEqual(function.signature.input[0].description, "person: (name: String, age: Int?)?")
 
-        if case let EntityType.tuple(tuple) = function.signature.input[0].type {
+        if case let EntityType.optional(.tuple(tuple)) = function.signature.input[0].type {
             XCTAssertEqual(tuple.elements.count, 2)
             XCTAssertTrue(tuple.isOptional)
             XCTAssertEqual(tuple.elements[0].type, .simple("String"))
             XCTAssertEqual(tuple.elements[0].name, "name")
             XCTAssertNil(tuple.elements[0].secondName)
-            XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+            XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
             XCTAssertEqual(tuple.elements[1].name, "age")
             XCTAssertNil(tuple.elements[1].secondName)
             XCTAssertTrue(tuple.elements[1].isOptional)
-            XCTAssertEqual(tuple.description, "(name: String, age: Int?)?")
+            XCTAssertEqual(tuple.description, "(name: String, age: Int?)")
         } else {
             XCTFail("function.signature.input[0] type should be tuple")
         }
@@ -827,14 +827,14 @@ final class FunctionTests: XCTestCase {
         XCTAssertEqual(function.signature.input[0].rawType, "((Int) -> Void)?")
         XCTAssertEqual(function.signature.input[0].description, "_ handler: ((Int) -> Void)?")
 
-        if case let EntityType.closure(closure) = function.signature.input[0].type {
+        if case let EntityType.optional(.closure(closure)) = function.signature.input[0].type {
             XCTAssertFalse(closure.isVoidInput)
             XCTAssertEqual(closure.output, .void("Void", false))
             XCTAssertTrue(closure.isVoidOutput)
             XCTAssertTrue(closure.isOptional)
             XCTAssertTrue(closure.isEscaping)
             XCTAssertTrue(closure.isAutoEscaping)
-            XCTAssertEqual(closure.description, "((Int) -> Void)?")
+            XCTAssertEqual(closure.description, "(Int) -> Void")
             // Closure Input Tuple (Single Element)
             if case let EntityType.tuple(tuple) = closure.input {
                 XCTAssertEqual(tuple.elements.count, 1)
@@ -869,13 +869,13 @@ final class FunctionTests: XCTestCase {
         XCTAssertEqual(function.signature.input[0].rawType, "((name: String, age: Int) -> String?)?")
         XCTAssertEqual(function.signature.input[0].description, "_ handler: ((name: String, age: Int) -> String?)?")
 
-        if case let EntityType.closure(closure) = function.signature.input[0].type {
-            XCTAssertEqual(closure.output, .simple("String?"))
+        if case let EntityType.optional(.closure(closure)) = function.signature.input[0].type {
+            XCTAssertEqual(closure.output, .optional(.simple("String")))
             XCTAssertFalse(closure.isVoidOutput)
             XCTAssertTrue(closure.isOptional)
             XCTAssertTrue(closure.isEscaping)
             XCTAssertTrue(closure.isAutoEscaping)
-            XCTAssertEqual(closure.description, "((name: String, age: Int) -> String?)?")
+            XCTAssertEqual(closure.description, "(name: String, age: Int) -> String?")
             if case let EntityType.tuple(tuple) = closure.input {
                 XCTAssertEqual(tuple.elements.count, 2)
                 XCTAssertEqual(tuple.elements[0].name, "name")
@@ -938,11 +938,11 @@ final class FunctionTests: XCTestCase {
         XCTAssertEqual(function.signature.input[0].rawType, "Result<String, Error>?")
         XCTAssertEqual(function.signature.input[0].description, "processResult: Result<String, Error>?")
 
-        if case let EntityType.result(result) = function.signature.input[0].type {
+        if case let EntityType.optional(.result(result)) = function.signature.input[0].type {
             XCTAssertEqual(result.successType, .simple("String"))
             XCTAssertEqual(result.failureType, .simple("Error"))
             XCTAssertTrue(result.isOptional)
-            XCTAssertEqual(result.description, "Result<String, Error>?")
+            XCTAssertEqual(result.description, "Result<String, Error>")
         } else {
             XCTFail("function.signature.input[0] type should be Result")
         }
@@ -1031,7 +1031,7 @@ final class FunctionTests: XCTestCase {
         XCTAssertNil(function.signature.effectSpecifiers?.asyncSpecifier)
         XCTAssertEqual(function.signature.input.count, 1)
 
-        if case let EntityType.array(array) = function.signature.input[0].type {
+        if case let EntityType.optional(.array(array)) = function.signature.input[0].type {
             XCTAssertEqual(array.declType, .squareBrackets)
             XCTAssertTrue(array.isOptional)
             if case let EntityType.tuple(tuple) = array.elementType {
@@ -1039,9 +1039,9 @@ final class FunctionTests: XCTestCase {
                 XCTAssertEqual(tuple.elements[0].name, "name")
                 XCTAssertEqual(tuple.elements[0].type, .simple("String"))
                 XCTAssertEqual(tuple.elements[1].name, "age")
-                XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+                XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
                 XCTAssertFalse(tuple.isOptional)
-                XCTAssertEqual(array.description, "[(name: String, age: Int?)]?")
+                XCTAssertEqual(array.description, "[(name: String, age: Int?)]")
             }
         } else {
             XCTFail("function.signature.input[0] type should be Array")
@@ -1058,7 +1058,7 @@ final class FunctionTests: XCTestCase {
         if case let EntityType.array(array) = function.signature.input[0].type {
             XCTAssertEqual(array.declType, .generic)
             XCTAssertFalse(array.isOptional)
-            XCTAssertEqual(array.elementType, .simple("String?"))
+            XCTAssertEqual(array.elementType, .optional(.simple("String")))
             XCTAssertEqual(array.elementType.description, "String?")
             XCTAssertEqual(array.description, "Array<String?>")
         } else {
@@ -1073,12 +1073,12 @@ final class FunctionTests: XCTestCase {
         XCTAssertNil(function.signature.effectSpecifiers?.asyncSpecifier)
         XCTAssertEqual(function.signature.input.count, 1)
 
-        if case let EntityType.array(array) = function.signature.input[0].type {
+        if case let EntityType.optional(.array(array)) = function.signature.input[0].type {
             XCTAssertEqual(array.declType, .generic)
             XCTAssertTrue(array.isOptional)
-            XCTAssertEqual(array.elementType, .simple("String?"))
+            XCTAssertEqual(array.elementType, .optional(.simple("String")))
             XCTAssertEqual(array.elementType.description, "String?")
-            XCTAssertEqual(array.description, "Array<String?>?")
+            XCTAssertEqual(array.description, "Array<String?>")
         } else {
             XCTFail("function.signature.input[0] type should be Array")
         }
@@ -1106,7 +1106,7 @@ final class FunctionTests: XCTestCase {
         XCTAssertNil(function.signature.effectSpecifiers?.asyncSpecifier)
         XCTAssertEqual(function.signature.input.count, 1)
 
-        if case let EntityType.dictionary(dict) = function.signature.input[0].type {
+        if case let EntityType.optional(.dictionary(dict)) = function.signature.input[0].type {
             XCTAssertTrue(dict.isOptional)
             XCTAssertEqual(dict.keyType, .simple("String"))
             XCTAssertEqual(dict.declType, .squareBrackets)
@@ -1115,7 +1115,7 @@ final class FunctionTests: XCTestCase {
                 XCTAssertEqual(tuple.elements[0].name, "name")
                 XCTAssertEqual(tuple.elements[0].type, .simple("String"))
                 XCTAssertEqual(tuple.elements[1].name, "age")
-                XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+                XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
                 XCTAssertFalse(tuple.isOptional)
             }
         } else {
@@ -1130,7 +1130,7 @@ final class FunctionTests: XCTestCase {
         XCTAssertNil(function.signature.effectSpecifiers?.asyncSpecifier)
         XCTAssertEqual(function.signature.input.count, 1)
 
-        if case let EntityType.dictionary(dict) = function.signature.input[0].type {
+        if case let EntityType.optional(.dictionary(dict)) = function.signature.input[0].type {
             XCTAssertTrue(dict.isOptional)
             XCTAssertEqual(dict.keyType, .simple("String"))
             XCTAssertEqual(dict.declType, .generics)
@@ -1139,7 +1139,7 @@ final class FunctionTests: XCTestCase {
                 XCTAssertEqual(tuple.elements[0].name, "name")
                 XCTAssertEqual(tuple.elements[0].type, .simple("String"))
                 XCTAssertEqual(tuple.elements[1].name, "age")
-                XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+                XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
                 XCTAssertFalse(tuple.isOptional)
             }
         } else {

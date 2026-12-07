@@ -70,7 +70,7 @@ public struct Typealias: Declaration {
     /// typealias StringAlias = String?
     /// typealias IntAlias = Int
     /// ```
-    /// - The `StringAlias` `initializedType` is `.simple("String?")` and `initializedTypeIsOptional` is `true`
+    /// - The `StringAlias` `initializedType` is `.optional(.simple("String"))` and `initializedTypeIsOptional` is `true`
     /// - The `IntAlias` `initializedType` is `.simple("Int")` and `initializedTypeIsOptional` is `false`
     public var initializedTypeIsOptional: Bool { resolver.resolveInitializedTypeIsOptional() }
 

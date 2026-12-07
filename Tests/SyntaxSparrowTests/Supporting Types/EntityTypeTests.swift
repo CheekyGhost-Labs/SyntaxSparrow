@@ -43,7 +43,7 @@ final class EntityTypeTests: XCTestCase {
         XCTAssertNil(function.signature.effectSpecifiers?.asyncSpecifier)
         XCTAssertEqual(function.signature.input.count, 1)
 
-        if case let EntityType.array(array) = function.signature.input[0].type {
+        if case let EntityType.optional(.array(array)) = function.signature.input[0].type {
             XCTAssertEqual(array.declType, .squareBrackets)
             XCTAssertTrue(array.isOptional)
             if case let EntityType.tuple(tuple) = array.elementType {
@@ -51,7 +51,7 @@ final class EntityTypeTests: XCTestCase {
                 XCTAssertEqual(tuple.elements[0].name, "name")
                 XCTAssertEqual(tuple.elements[0].type, .simple("String"))
                 XCTAssertEqual(tuple.elements[1].name, "age")
-                XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+                XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
                 XCTAssertFalse(tuple.isOptional)
             }
         } else {
@@ -92,7 +92,7 @@ final class EntityTypeTests: XCTestCase {
         XCTAssertEqual(target.name, "arrayShorthand")
         XCTAssertTrue(target.isOptional)
 
-        if case let EntityType.array(array) = target.type {
+        if case let EntityType.optional(.array(array)) = target.type {
             XCTAssertEqual(array.declType, .squareBrackets)
             XCTAssertTrue(array.isOptional)
             if case let EntityType.tuple(tuple) = array.elementType {
@@ -100,7 +100,7 @@ final class EntityTypeTests: XCTestCase {
                 XCTAssertEqual(tuple.elements[0].name, "name")
                 XCTAssertEqual(tuple.elements[0].type, .simple("String"))
                 XCTAssertEqual(tuple.elements[1].name, "age")
-                XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+                XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
                 XCTAssertFalse(tuple.isOptional)
             }
         } else {
@@ -113,7 +113,7 @@ final class EntityTypeTests: XCTestCase {
         XCTAssertEqual(target.name, "arrayIdentifier")
         XCTAssertTrue(target.isOptional)
 
-        if case let EntityType.array(array) = target.type {
+        if case let EntityType.optional(.array(array)) = target.type {
             XCTAssertEqual(array.declType, .generic)
             XCTAssertTrue(array.isOptional)
             XCTAssertEqual(array.elementType, .simple("String"))
@@ -138,7 +138,7 @@ final class EntityTypeTests: XCTestCase {
         XCTAssertEqual(target.keyword, "typealias")
         XCTAssertEqual(target.name, "ArrayShorthand")
 
-        if case let EntityType.array(array) = target.initializedType {
+        if case let EntityType.optional(.array(array)) = target.initializedType {
             XCTAssertEqual(array.declType, .squareBrackets)
             XCTAssertTrue(array.isOptional)
             if case let EntityType.tuple(tuple) = array.elementType {
@@ -146,7 +146,7 @@ final class EntityTypeTests: XCTestCase {
                 XCTAssertEqual(tuple.elements[0].name, "name")
                 XCTAssertEqual(tuple.elements[0].type, .simple("String"))
                 XCTAssertEqual(tuple.elements[1].name, "age")
-                XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+                XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
                 XCTAssertFalse(tuple.isOptional)
             }
         } else {
@@ -194,7 +194,7 @@ final class EntityTypeTests: XCTestCase {
                 XCTAssertEqual(tuple.elements[0].name, "name")
                 XCTAssertEqual(tuple.elements[0].type, .simple("String"))
                 XCTAssertEqual(tuple.elements[1].name, "age")
-                XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+                XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
                 XCTAssertFalse(tuple.isOptional)
             }
         } else {
@@ -224,7 +224,7 @@ final class EntityTypeTests: XCTestCase {
                 XCTAssertEqual(tuple.elements[0].name, "name")
                 XCTAssertEqual(tuple.elements[0].type, .simple("String"))
                 XCTAssertEqual(tuple.elements[1].name, "age")
-                XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+                XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
                 XCTAssertFalse(tuple.isOptional)
             }
         } else {
@@ -277,7 +277,7 @@ final class EntityTypeTests: XCTestCase {
         XCTAssertNil(function.signature.effectSpecifiers?.asyncSpecifier)
         XCTAssertEqual(function.signature.input.count, 1)
 
-        if case let EntityType.dictionary(dict) = function.signature.input[0].type {
+        if case let EntityType.optional(.dictionary(dict)) = function.signature.input[0].type {
             XCTAssertEqual(dict.declType, .squareBrackets)
             XCTAssertTrue(dict.isOptional)
             XCTAssertEqual(dict.keyType, .simple("String"))
@@ -286,7 +286,7 @@ final class EntityTypeTests: XCTestCase {
                 XCTAssertEqual(tuple.elements[0].name, "name")
                 XCTAssertEqual(tuple.elements[0].type, .simple("String"))
                 XCTAssertEqual(tuple.elements[1].name, "age")
-                XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+                XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
                 XCTAssertFalse(tuple.isOptional)
             }
         } else {
@@ -310,7 +310,7 @@ final class EntityTypeTests: XCTestCase {
                 XCTAssertEqual(tuple.elements[0].name, "name")
                 XCTAssertEqual(tuple.elements[0].type, .simple("String"))
                 XCTAssertEqual(tuple.elements[1].name, "age")
-                XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+                XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
                 XCTAssertFalse(tuple.isOptional)
             }
         } else {
@@ -335,7 +335,7 @@ final class EntityTypeTests: XCTestCase {
         XCTAssertEqual(target.name, "dictShorthand")
         XCTAssertTrue(target.isOptional)
 
-        if case let EntityType.dictionary(dict) = target.type {
+        if case let EntityType.optional(.dictionary(dict)) = target.type {
             XCTAssertEqual(dict.declType, .squareBrackets)
             XCTAssertTrue(dict.isOptional)
             XCTAssertEqual(dict.keyType, .simple("String"))
@@ -344,7 +344,7 @@ final class EntityTypeTests: XCTestCase {
                 XCTAssertEqual(tuple.elements[0].name, "name")
                 XCTAssertEqual(tuple.elements[0].type, .simple("String"))
                 XCTAssertEqual(tuple.elements[1].name, "age")
-                XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+                XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
                 XCTAssertFalse(tuple.isOptional)
             }
         } else {
@@ -366,7 +366,7 @@ final class EntityTypeTests: XCTestCase {
                 XCTAssertEqual(tuple.elements[0].name, "name")
                 XCTAssertEqual(tuple.elements[0].type, .simple("String"))
                 XCTAssertEqual(tuple.elements[1].name, "age")
-                XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+                XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
                 XCTAssertFalse(tuple.isOptional)
             }
         } else {
@@ -390,7 +390,7 @@ final class EntityTypeTests: XCTestCase {
         XCTAssertEqual(target.keyword, "typealias")
         XCTAssertEqual(target.name, "DictShorthand")
 
-        if case let EntityType.dictionary(dict) = target.initializedType {
+        if case let EntityType.optional(.dictionary(dict)) = target.initializedType {
             XCTAssertEqual(dict.declType, .squareBrackets)
             XCTAssertTrue(dict.isOptional)
             XCTAssertEqual(dict.keyType, .simple("String"))
@@ -399,7 +399,7 @@ final class EntityTypeTests: XCTestCase {
                 XCTAssertEqual(tuple.elements[0].name, "name")
                 XCTAssertEqual(tuple.elements[0].type, .simple("String"))
                 XCTAssertEqual(tuple.elements[1].name, "age")
-                XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+                XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
                 XCTAssertFalse(tuple.isOptional)
             }
         } else {
@@ -420,7 +420,7 @@ final class EntityTypeTests: XCTestCase {
                 XCTAssertEqual(tuple.elements[0].name, "name")
                 XCTAssertEqual(tuple.elements[0].type, .simple("String"))
                 XCTAssertEqual(tuple.elements[1].name, "age")
-                XCTAssertEqual(tuple.elements[1].type, .simple("Int?"))
+                XCTAssertEqual(tuple.elements[1].type, .optional(.simple("Int")))
                 XCTAssertFalse(tuple.isOptional)
             }
         } else {
@@ -473,7 +473,7 @@ final class EntityTypeTests: XCTestCase {
         XCTAssertEqual(target.name, "existentialOptional")
         XCTAssertTrue(target.isOptional)
 
-        if case let EntityType.existential(innerType) = target.type {
+        if case let EntityType.optional(.existential(innerType)) = target.type {
             XCTAssertEqual(innerType, .simple("UIViewController"))
         } else {
             XCTFail("variable type should be existential")
@@ -485,7 +485,7 @@ final class EntityTypeTests: XCTestCase {
         XCTAssertEqual(target.name, "opaqueOptional")
         XCTAssertTrue(target.isOptional)
 
-        if case let EntityType.opaque(innerType) = target.type {
+        if case let EntityType.optional(.opaque(innerType)) = target.type {
             XCTAssertEqual(innerType, .simple("View"))
         } else {
             XCTFail("variable type should be opaque")
@@ -509,7 +509,7 @@ final class EntityTypeTests: XCTestCase {
         XCTAssertEqual(target.name, "existentialComposed")
 
         if case let EntityType.existential(innerType) = target.type {
-            XCTAssertEqual(innerType, .simple("Sendable & Codable"))
+            XCTAssertEqual(innerType, .composition([.simple("Sendable"), .simple("Codable")]))
         } else {
             XCTFail("variable type should be existential")
         }
@@ -520,7 +520,7 @@ final class EntityTypeTests: XCTestCase {
         XCTAssertEqual(target.name, "opaqueComposed")
 
         if case let EntityType.opaque(innerType) = target.type {
-            XCTAssertEqual(innerType, .simple("Sendable & Codable"))
+            XCTAssertEqual(innerType, .composition([.simple("Sendable"), .simple("Codable")]))
         } else {
             XCTFail("variable type should be opaque")
         }
@@ -581,7 +581,7 @@ final class EntityTypeTests: XCTestCase {
         XCTAssertEqual(target.name, "existentialArrayOptional")
         XCTAssertTrue(target.isOptional)
 
-        if case let EntityType.array(array) = target.type {
+        if case let EntityType.optional(.array(array)) = target.type {
             XCTAssertTrue(array.isOptional)
             if case let EntityType.existential(innerType) = array.elementType {
                 XCTAssertEqual(innerType, .simple("Sendable"))
@@ -598,7 +598,7 @@ final class EntityTypeTests: XCTestCase {
         XCTAssertEqual(target.name, "opaqueArrayOptional")
         XCTAssertTrue(target.isOptional)
 
-        if case let EntityType.array(array) = target.type {
+        if case let EntityType.optional(.array(array)) = target.type {
             XCTAssertTrue(array.isOptional)
             if case let EntityType.opaque(innerType) = array.elementType {
                 XCTAssertEqual(innerType, .simple("View"))

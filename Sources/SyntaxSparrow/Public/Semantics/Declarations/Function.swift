@@ -46,7 +46,7 @@ public struct Function: Declaration, SyntaxChildCollecting {
         /// func executeOrder() -> String?
         /// func executeOtherOrder() -> String
         /// ```
-        /// - The `executeOrder` `output` is `.simple("String?")` and `outputIsOptional` is `true`
+        /// - The `executeOrder` `output` is `.optional(.simple("String"))` and `outputIsOptional` is `true`
         /// - The `executeOtherOrder` `output` is `.simple("String")` and `outputIsOptional` is `false`
         ///
         /// **Note:** Value will be `false` when the `output` is `nil`
@@ -60,7 +60,7 @@ public struct Function: Declaration, SyntaxChildCollecting {
         /// func example() -> (any SomeProtocol)?
         /// ```
         /// in the above:
-        /// - `output` will be `.simple("any SomeProtocol")`
+        /// - `output` will be `.optional(.existential(.simple("SomeProtocol")))`
         /// - `outputIsOptional` will be `true`
         /// - The `rawOutputType` will be `"(any SomeProtocol)?"`
         public var rawOutputType: String? {

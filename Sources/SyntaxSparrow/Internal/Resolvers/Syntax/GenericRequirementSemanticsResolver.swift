@@ -48,6 +48,53 @@ struct GenericRequirementSemanticsResolver: SemanticsResolving {
         }
     }
 
+    func resolveLeftEntityType() -> EntityType {
+        switch node.requirement {
+        case let .sameTypeRequirement(syntax):
+            return entityType(fromSameTypeSide: syntax.leftType)
+        case let .conformanceRequirement(syntax):
+            return EntityType(syntax.leftType)
+        case let .layoutRequirement(syntax):
+            return EntityType(syntax.type)
+        }
+    }
+
+    func resolveRightEntityType() -> EntityType? {
+        switch node.requirement {
+        case let .sameTypeRequirement(syntax):
+            return entityType(fromSameTypeSide: syntax.rightType)
+        case let .conformanceRequirement(syntax):
+            return EntityType(syntax.rightType)
+        case .layoutRequirement:
+            return nil
+        }
+    }
+
+    #if swift(>=6.1)
+    // swift-syntax 601 (Swift 6.1+) allows value expressions in same-type requirements (`where N == 3`)
+    func entityType(fromSameTypeSide side: SameTypeRequirementSyntax.LeftType) -> EntityType {
+        switch side {
+        case let .type(typeSyntax):
+            return EntityType(typeSyntax)
+        case let .expr(exprSyntax):
+            return .simple(exprSyntax.description.trimmed)
+        }
+    }
+
+    func entityType(fromSameTypeSide side: SameTypeRequirementSyntax.RightType) -> EntityType {
+        switch side {
+        case let .type(typeSyntax):
+            return EntityType(typeSyntax)
+        case let .expr(exprSyntax):
+            return .simple(exprSyntax.description.trimmed)
+        }
+    }
+    #else
+    func entityType(fromSameTypeSide side: TypeSyntax) -> EntityType {
+        EntityType(side)
+    }
+    #endif
+
     /// Resolves the layout constraint as written, including any size and alignment. i.e `_Trivial(32, 8)`
     func resolveLayoutConstraint(_ syntax: LayoutRequirementSyntax) -> String {
         var constraint = syntax.layoutSpecifier.text.trimmed

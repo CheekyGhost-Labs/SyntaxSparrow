@@ -345,7 +345,7 @@ Currently, SyntaxSparrow supports Swift Package Manager (SPM).
 To add SyntaxSparrow to your project, add the following line to your dependencies in your Package.swift file:
 
 ```swift
-.package(url: "https://github.com/CheekyGhost-Labs/SyntaxSparrow", from: "6.2.0")
+.package(url: "https://github.com/CheekyGhost-Labs/SyntaxSparrow", from: "6.3.0")
 ```
 
 Then, add SyntaxSparrow as a dependency for your target:

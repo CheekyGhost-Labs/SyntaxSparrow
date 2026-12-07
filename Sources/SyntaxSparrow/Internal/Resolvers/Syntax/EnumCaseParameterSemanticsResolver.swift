@@ -55,14 +55,7 @@ struct EnumCaseParameterSemanticsResolver: ParameterNodeSemanticsResolving {
     }
 
     func resolveIsVariadic() -> Bool {
-        guard
-            let parent = node.parent?.parent?.as(EnumCaseParameterClauseSyntax.self),
-            let unexpectedToken = parent.unexpectedBetweenParametersAndRightParen,
-            let tokenChild = unexpectedToken.children(viewMode: .fixedUp).first?.as(TokenSyntax.self)
-        else {
-            return false
-        }
-        return tokenChild.tokenKind == .postfixOperator("...")
+        node.variadicEllipsis != nil
     }
 
     func resolveIsOptional() -> Bool {

@@ -207,32 +207,29 @@ extension EntityType {
         return simpleType.trimmed
     }
 
+    /// Resolves the ellipsis of the parameter or tuple element that owns the given type, so developers looking at an `EntityType`
+    /// obtain the accurate variadic type in the text description. i.e `values: Int...` would resolve `"Int..."`.
+    ///
+    /// The owner is found by walking up through any optional wrappers, as `String?...` is passed in as `String`.
     private static func resolveEllipsisToken(from typeSyntax: TypeSyntaxProtocol) -> TokenSyntax? {
-        let enumParentType = EnumCaseParameterClauseSyntax.self
-        if let enumParent = typeSyntax.firstParent(returning: { $0.as(enumParentType) })?.as(enumParentType) {
-            guard
-                let unexpectedToken = enumParent.unexpectedBetweenParametersAndRightParen,
-                let tokenChild = unexpectedToken.children(viewMode: .fixedUp).first?.as(TokenSyntax.self),
-                tokenChild.tokenKind == .postfixOperator("...")
-            else {
-                return nil
-            }
-            return tokenChild
+        var owned = Syntax(typeSyntax)
+        while let parent = owned.parent, parent.is(OptionalTypeSyntax.self) || parent.is(ImplicitlyUnwrappedOptionalTypeSyntax.self) {
+            owned = parent
         }
-        // Need to check if ellipsis is present after type to declare variadic. This has no parent parameter context so the type atm
-        // has no context. i.e if we had `"String?..." as the parameter type, the `simpleType` at the moment is "String?"
-        // This developers looking at an `EntityType` outside of a parameter or variable context obtain the accurate variadic type in
-        // the text description
-        var ellipsisToken: TokenSyntax?
-        var nextToken = typeSyntax.nextToken(viewMode: .fixedUp)
-        while nextToken != nil {
-            if let candidate = nextToken, candidate.tokenKind == .ellipsis, candidate.context?.id == typeSyntax.context?.id {
-                ellipsisToken = candidate
-                break
-            }
-            nextToken = nextToken?.nextToken(viewMode: .fixedUp)
+        guard let owner = owned.parent else { return nil }
+        if let parameter = owner.as(FunctionParameterSyntax.self) {
+            return parameter.ellipsis
         }
-        return ellipsisToken
+        if let parameter = owner.as(ClosureParameterSyntax.self) {
+            return parameter.ellipsis
+        }
+        if let element = owner.as(TupleTypeElementSyntax.self) {
+            return element.ellipsis
+        }
+        if let parameter = owner.as(EnumCaseParameterSyntax.self) {
+            return parameter.variadicEllipsis
+        }
+        return nil
     }
 
     private static func resolveVoidType(from tokenKind: TokenKind, isOptional: Bool) -> EntityType? {
